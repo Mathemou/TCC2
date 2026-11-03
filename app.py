@@ -1,4 +1,3 @@
-
 import streamlit as st
 import networkx as nx
 import random
@@ -6,14 +5,10 @@ import csv
 import io
 from collections import defaultdict
 
-st.set_page_config(page_title="Protótipo SIGAMAES – Recomendação", page_icon="🧩", layout="wide")
+st.set_page_config(page_title="SIGAMAES - Recomendação de intervenções", layout="wide")
 
-# ---------------------------------------------------------------------
-# DADOS E MOTOR DE REGRAS
-# ---------------------------------------------------------------------
-# Habilidades, tratamentos, relações entre habilidades e regras ficam em
-# motor_regras.py (que lê base_conhecimento/*.csv), compartilhado com o
-# gerador do grafo de conhecimento.
+# Dados e regras estão em motor_regras.py (lê base_conhecimento/*.csv).
+# O mesmo módulo é usado pelo gerador do grafo de conhecimento.
 from motor_regras import (
     INTEGRADA,
     LIMIAR_INTEGRADA,
@@ -60,29 +55,22 @@ def show_inconsistencies(answers):
     for (severity, origem, status, tipo), items in sorted(
             groups.items(), key=lambda g: (g[0][0] != "Alta", g[0][1])):
         destinos = ", ".join(i["destino"] for i in items)
-        if tipo == "PreRequisito":
-            texto = (f"**{origem}** está como “{status}”, mas é **pré-requisito** de: "
-                     f"{destinos} — marcada(s) como “Independente”.")
-        else:
-            texto = (f"**{origem}** está como “{status}”, mas é **parte** de: "
-                     f"{destinos} — marcada(s) como “Independente”.")
+        relacao = "pré-requisito" if tipo == "PreRequisito" else "parte"
+        texto = (f"{origem} está como \"{status}\", mas é {relacao} de "
+                 f"{destinos}, marcada(s) como \"Independente\".")
         alerta = st.error if severity == "Alta" else st.warning
-        alerta(f"Inconsistência {severity.lower()} · {texto}", icon="⚠️")
-        with st.expander("Fundamentação no Inventário Portage Operacionalizado"):
+        alerta(f"Inconsistência {severity.lower()}: {texto}")
+        with st.expander("Fundamentação no IPO"):
             for item in items:
                 rel = item["relation"]
                 st.markdown(
-                    f"- **{rel['id']}** — {rel['origem']} "
+                    f"- {rel['id']}: {rel['origem']} "
                     f"({rel['itens_origem'] or 'sem item no IPO'}) "
                     f"{RELATION_TYPES[rel['tipo']]['verbo']} {rel['destino']} "
                     f"({rel['itens_destino'] or 'sem item no IPO'}).  \n"
                     f"  {rel['justificativa']}  \n  _{rel['status']}_"
                 )
     return inconsistencies
-
-
-def get_skill_catalog():
-    return SKILL_CATALOG.copy()
 
 
 def parse_imported_form(file_bytes):
@@ -208,13 +196,12 @@ def apply_form_preset(value, domain=None):
     st.session_state["active_tab"] = tab_labels[0]
 
 
-st.title("🧩 Protótipo — Sistema de Apoio à Recomendação")
-st.caption("Protótipo acadêmico baseado em formulário + grafo de habilidades + regras determinísticas.")
-
-st.info(
-    "Este protótipo demonstra uma abordagem de apoio à decisão. "
-    "A recomendação não substitui avaliação profissional e as regras "
-    "devem ser validadas por especialistas."
+st.title("SIGAMAES: recomendação de intervenções")
+st.caption(
+    "Protótipo do TCC2. A partir da classificação das habilidades do paciente, "
+    "um conjunto de regras percorre o grafo de habilidades e ordena os "
+    "tratamentos. O resultado serve de apoio à equipe e não substitui a "
+    "avaliação profissional; as regras ainda estão em validação."
 )
 
 tab_labels = ["1. Formulário", "2. Resultado", "3. Explicação", "4. Grafo"]
@@ -314,9 +301,36 @@ active_tab_index = tab_labels.index(active_tab)
 if active_tab_index == 0:
     st.subheader("Classificação das habilidades")
 
+    with st.expander("Escopo do formulário", expanded=True):
+        st.markdown(
+            "As habilidades do formulário vêm do Inventário Portage "
+            "Operacionalizado (IPO), que reúne 580 comportamentos esperados "
+            "entre 0 e 6 anos, organizados por faixa etária em cinco áreas: "
+            "socialização, linguagem, cognição, autocuidados e desenvolvimento "
+            "motor.\n\n"
+            "O protótipo trabalha só com duas dessas áreas, **autocuidados** e "
+            "**desenvolvimento motor**. Socialização, linguagem e cognição "
+            "ficaram de fora.\n\n"
+            "Dentro de cada área, os itens do IPO não são avaliados um a um. "
+            "Eles foram agrupados em **habilidades específicas**, que é o "
+            "nível usado no formulário. Escovação, por exemplo, reúne os itens "
+            "A-36, A-63 e A-84; Uso de tesoura reúne seis itens motores, de "
+            "M-82 a M-122. São 10 habilidades de autocuidado e 15 motoras, 25 "
+            "no total. A lista de itens de cada habilidade está na aba "
+            "Explicação."
+        )
+        st.code(
+            "IPO (5 áreas, 0 a 6 anos)\n"
+            "  └─ Autocuidados ............ 10 habilidades específicas\n"
+            "  └─ Desenvolvimento motor ... 15 habilidades específicas\n"
+            "  └─ Socialização, linguagem, cognição (fora do escopo)",
+            language="text",
+        )
+
     st.write(
-        "Para cada habilidade, indique o nível de desempenho observado "
-        "no prontuário/classificação realizada pela equipe."
+        "Para cada habilidade, marque o desempenho registrado no "
+        "prontuário¹. Habilidades sem registro podem ficar em branco e não "
+        "entram no cálculo."
     )
 
     answers = {}
@@ -347,22 +361,26 @@ if active_tab_index == 0:
         st.session_state["answers"] = answers
         st.session_state["form_answers"].update(answers)
         st.session_state["processed"] = True
-        st.success(
-            "Classificação processada. Veja a aba Resultado acima "
-            "ou clique no botão abaixo."
-        )
+        st.success("Classificação processada.")
         n_inconsistencias = len(detect_inconsistencies(answers))
         if n_inconsistencias:
             st.warning(
                 f"Foram encontradas {n_inconsistencias} inconsistência(s) entre as "
                 "respostas. Elas estão detalhadas na aba Resultado; revise o "
-                "formulário se necessário.",
-                icon="⚠️",
+                "formulário se necessário."
             )
-        st.button("Resultado", type="tertiary", on_click=show_results)
+        st.button("Ir para o resultado", type="tertiary", on_click=show_results)
+
+    st.divider()
+    st.caption(
+        "¹ Há um trabalho em andamento cujo objetivo é a classificação "
+        "automática de registros de prontuário escritos em texto livre. Este "
+        "protótipo não faz essa etapa: ele assume que os prontuários já estão "
+        "classificados e recebe essa classificação como entrada."
+    )
 
 if active_tab_index == 1:
-    st.subheader("Inferência baseada em regras")
+    st.subheader("Resultado")
 
     if not st.session_state.get("processed"):
         st.warning("Preencha o formulário e clique em 'Processar classificação'.")
@@ -371,18 +389,18 @@ if active_tab_index == 1:
         case_class, domain_scores = classify_case(answers)
         results = calculate_recommendations(answers)
 
-        st.markdown(f"### Classificação do caso")
+        st.markdown("### Classificação do caso")
         st.write(case_class)
 
         c1, c2 = st.columns(2)
-        c1.metric("Pontuação — autocuidado", domain_scores["autocuidado"])
-        c2.metric("Pontuação — motor", domain_scores["motor"])
+        c1.metric("Pontuação em autocuidado", domain_scores["autocuidado"])
+        c2.metric("Pontuação motora", domain_scores["motor"])
 
         st.markdown("### Inconsistências nas respostas")
         st.caption(
             "Respostas que contradizem relações de pré-requisito ou composição "
-            "entre habilidades (regra R7). Servem apenas de alerta: não alteram "
-            "a pontuação nem a recomendação."
+            "entre habilidades (regra R7). É só um alerta; a pontuação e a "
+            "recomendação não mudam."
         )
         show_inconsistencies(answers)
 
@@ -392,29 +410,28 @@ if active_tab_index == 1:
         def describe_score(result):
             if result["type"] == "integrado":
                 if result["indicated"]:
-                    return (f"Pontuação: **{result['score']:.0%}** "
-                            f"(R5 — combina {len(result['combined'])} tratamentos "
-                            f"≥ {LIMIAR_INTEGRADA:.0%})")
+                    return (f"Pontuação: {result['score']:.0%} "
+                            f"(R5: {len(result['combined'])} tratamentos com "
+                            f"{LIMIAR_INTEGRADA:.0%} ou mais)")
                 return "Não indicada pela regra R5"
-            return (f"Pontuação: **{result['score']:.0%}** "
+            return (f"Pontuação: {result['score']:.0%} "
                     f"({result['raw']:g} de {result['max']:g} pontos possíveis; "
                     f"{result['evaluated']}/{result['total_skills']} habilidades avaliadas)")
 
         def show_explanations(result):
             if result["explanations"]:
-                with st.expander("Por que este tratamento recebeu essa pontuação?"):
-                    for explanation in result["explanations"]:
-                        st.write("• " + explanation)
+                with st.expander("Detalhamento da pontuação"):
+                    st.markdown("\n".join(f"- {e}" for e in result["explanations"]))
 
         st.markdown("### Tratamentos indicados")
         if not indicated:
             st.info(
-                "**Sem indicação suficiente.** Nenhum tratamento atingiu o "
+                "Sem indicação suficiente: nenhum tratamento atingiu o "
                 f"limiar mínimo de {LIMIAR_MINIMO:.0%} (regra R6)."
             )
         for idx, result in enumerate(indicated, start=1):
             prioridade = {1: "Alta", 2: "Média"}.get(idx, "Baixa")
-            text = (f"**{idx}º — {result['treatment']}** · prioridade {prioridade}  \n"
+            text = (f"**{idx}º {result['treatment']}** (prioridade {prioridade.lower()})  \n"
                     f"{describe_score(result)}")
             if idx == 1:
                 st.success(text)
@@ -425,22 +442,22 @@ if active_tab_index == 1:
         if not_indicated:
             st.markdown("### Não indicados")
             for result in not_indicated:
-                st.write(f"{result['treatment']} — {describe_score(result)}")
+                st.write(f"{result['treatment']}. {describe_score(result)}")
                 show_explanations(result)
 
-        st.markdown("### Regras do motor")
+        st.markdown("### Regras usadas")
         st.code(RULES_TEXT, language="text")
 
 if active_tab_index == 2:
     st.subheader("Representação do conhecimento")
 
     st.write(
-        "O grafo relaciona habilidades, dependências entre habilidades "
-        "e tratamentos. No TCC, ele pode ser construído a partir das "
-        "habilidades do Portage e dos tratamentos disponíveis na instituição."
+        "O grafo liga as habilidades entre si e aos tratamentos. As "
+        "habilidades vêm do IPO e os tratamentos, por enquanto, são nomes "
+        "provisórios que serão trocados pelos oferecidos na AMAES."
     )
 
-    st.markdown("**Habilidades → tratamentos**")
+    st.markdown("### Habilidades trabalhadas por tratamento")
     for treatment, data in TREATMENTS.items():
         st.write(f"**{treatment}**")
         if data["type"] == "integrado":
@@ -454,9 +471,9 @@ if active_tab_index == 2:
 
     st.markdown("### Relações entre habilidades")
     st.write(
-        "As relações foram derivadas do Inventário Portage Operacionalizado (IPO): "
-        "do conteúdo dos itens e da sequência das faixas etárias. Ficam em "
-        "`base_conhecimento/relacoes_habilidades.csv` e podem ser editadas."
+        "As relações foram tiradas do conteúdo dos itens do IPO e da ordem "
+        "das faixas etárias. Estão em "
+        "`base_conhecimento/relacoes_habilidades.csv`, que pode ser editado."
     )
     descricoes = {
         "PreRequisito": "a habilidade de origem é condição necessária para a de "
@@ -468,49 +485,39 @@ if active_tab_index == 2:
     }
     for tipo, info in RELATION_TYPES.items():
         rels = [r for r in RELATIONS if r["tipo"] == tipo]
-        st.markdown(f"**{info['label']}** ({len(rels)}) — {descricoes[tipo]}")
+        st.markdown(f"**{info['label']}** ({len(rels)}): {descricoes[tipo]}")
         st.dataframe(
             [{
                 "ID": r["id"],
                 "Origem": r["origem"],
-                "Itens IPO (origem)": r["itens_origem"] or "—",
+                "Itens IPO (origem)": r["itens_origem"] or "-",
                 "Destino": r["destino"],
-                "Itens IPO (destino)": r["itens_destino"] or "—",
+                "Itens IPO (destino)": r["itens_destino"] or "-",
                 "Evidência": r["evidencia"],
                 "Justificativa": r["justificativa"],
             } for r in rels],
             hide_index=True,
         )
-    st.caption("Causalidade ainda não é modelada.")
+    st.caption("Relações de causalidade não foram modeladas nesta versão.")
 
     with st.expander("Itens do IPO associados a cada habilidade do formulário"):
         st.dataframe(
             [{
                 "Código": info["codigo"],
                 "Habilidade": skill,
-                "Itens do IPO (faixa etária)": ", ".join(info["itens"]) or "—",
+                "Itens do IPO (faixa etária)": ", ".join(info["itens"]) or "-",
                 "Observação": info["observacao"],
             } for skill, info in SKILL_IPO.items()],
             hide_index=True,
         )
-        st.caption("A = Autocuidados, M = Desenvolvimento Motor. A numeração deve "
-                   "ser conferida na edição do Manual usada no TCC.")
-
-    st.markdown("### Como transformar isso em um modelo formal")
-    st.write(
-        "Cada habilidade pode ser um nó do grafo. Arestas representam "
-        "relações tipadas (pré-requisito, facilitação, composição). Tratamentos são nós conectados "
-        "às habilidades que trabalham. As respostas do formulário "
-        "atribuem pesos às habilidades e o motor de regras percorre "
-        "essas relações para produzir uma ordenação explicável."
-    )
+        st.caption("A = Autocuidados, M = Desenvolvimento Motor. A numeração ainda "
+                   "precisa ser conferida na edição do Manual usada no TCC.")
 
 if active_tab_index == 3:
     st.subheader("Grafo do formulário do paciente")
     st.write(
-        "A visualização relaciona o paciente às categorias e às habilidades "
-        "preenchidas no formulário. A cor de cada habilidade representa o "
-        "desempenho informado."
+        "Paciente, áreas e habilidades preenchidas no formulário. A cor de "
+        "cada habilidade indica o desempenho informado."
     )
 
     graph_answers = st.session_state.get("form_answers", {})
@@ -605,7 +612,7 @@ if active_tab_index == 3:
         dot_lines.append(
             f'  "{dot_text(item["origem"])}" -> "{dot_text(item["destino"])}" '
             f'[color="{color}", fontcolor="{color}", penwidth=2.5, style=bold, '
-            f'constraint=false, label="⚠ {item["relation"]["id"]}"];'
+            f'constraint=false, label="{item["relation"]["id"]}"];'
         )
 
     dot_lines.append("}")
@@ -613,19 +620,19 @@ if active_tab_index == 3:
 
     if top_result:
         st.markdown(
-            f"**Intervenção sugerida:** {recommended_treatment}  "
-            f"(pontuação normalizada: {top_result['score']:.0%})"
+            f"Intervenção sugerida: **{recommended_treatment}** "
+            f"(pontuação normalizada de {top_result['score']:.0%})"
         )
     else:
         st.markdown(
-            "**Sem indicação suficiente:** nenhum tratamento atingiu o limiar "
+            "Sem indicação suficiente: nenhum tratamento atingiu o limiar "
             f"mínimo de {LIMIAR_MINIMO:.0%}."
         )
     st.caption(
-        "As setas verdes mostram contribuições positivas. As setas tracejadas "
-        "representam habilidades sem contribuição para esta intervenção. "
-        "Setas vermelhas (alta) ou laranja (moderada) marcadas com ⚠ ligam "
-        "habilidades com respostas inconsistentes."
+        "Setas verdes: a habilidade contribuiu para a pontuação da "
+        "intervenção. Tracejadas: não contribuiu. Vermelhas (alta) e laranja "
+        "(moderada), com o código da relação: respostas inconsistentes entre "
+        "as duas habilidades."
     )
 
     st.markdown("**Legenda**")
@@ -640,4 +647,5 @@ if active_tab_index == 3:
         )
 
 st.divider()
-st.caption("Protótipo para TCC — substitua os nomes das intervenções e valide as regras com profissionais da AMAES.")
+st.caption("Protótipo do TCC2, em desenvolvimento. Os nomes das intervenções e regras "
+           "ainda serão validados com os profissionais da AMAES.")
