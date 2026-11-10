@@ -1,5 +1,5 @@
 """
-Motor de regras do protótipo SIGAMAES.
+Motor de regras do protótipo Trilha.
 
 Módulo único com os DADOS (habilidades, tratamentos, relações entre
 habilidades) e as REGRAS. É usado pela interface (app.py) e pelo gerador do grafo de

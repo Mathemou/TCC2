@@ -3,12 +3,14 @@ import networkx as nx
 import random
 import csv
 import io
+from pathlib import Path
 from collections import defaultdict
 
-st.set_page_config(page_title="SIGAMAES - Recomendação de intervenções", layout="wide")
+st.set_page_config(page_title="Trilha - Recomendação explicável de intervenções", layout="wide")
 
 # Dados e regras estão em motor_regras.py (lê base_conhecimento/*.csv).
 # O mesmo módulo é usado pelo gerador do grafo de conhecimento.
+import avaliacao_sus as sus
 from motor_regras import (
     INTEGRADA,
     LIMIAR_INTEGRADA,
@@ -37,6 +39,13 @@ IMPORT_CODE_TO_STATUS = {
 STATUS_TO_IMPORT_CODE = {
     status: code for code, status in IMPORT_CODE_TO_STATUS.items()
 }
+
+# Vídeo tutorial exibido antes do formulário.
+# Quando o vídeo estiver pronto, use UMA das opções:
+#   - salve o arquivo em midia/tutorial.mp4 (detectado automaticamente); ou
+#   - preencha VIDEO_TUTORIAL_URL com um link (YouTube, Vimeo, Drive público...).
+VIDEO_TUTORIAL_URL = ""
+VIDEO_TUTORIAL_ARQUIVO = Path(__file__).resolve().parent / "midia" / "tutorial.mp4"
 
 
 def show_inconsistencies(answers):
@@ -179,6 +188,25 @@ def create_answers_csv(answers):
     return output.getvalue()
 
 
+def enviar_avaliacao_por_email(registro):
+    """Envia a avaliação SUS por e-mail, se [email] estiver em secrets.toml.
+
+    Retorna "enviado", "erro" ou "desativado". Uma falha no envio nunca impede
+    o registro da avaliação, que já foi salva em CSV.
+    """
+    try:
+        config = dict(st.secrets["email"])
+    except Exception:
+        return "desativado"
+    try:
+        sus.enviar_email(registro, config,
+                         anexo_csv=sus.exportar_csv(sus.carregar_respostas()))
+        return "enviado"
+    except Exception as erro:
+        print(f"[SUS] Falha ao enviar e-mail: {erro}")
+        return "erro"
+
+
 def show_results():
     st.session_state["active_tab"] = "2. Resultado"
 
@@ -196,7 +224,7 @@ def apply_form_preset(value, domain=None):
     st.session_state["active_tab"] = tab_labels[0]
 
 
-st.title("SIGAMAES: recomendação de intervenções")
+st.title("Trilha: recomendação explicável de intervenções")
 st.caption(
     "Protótipo do TCC2. A partir da classificação das habilidades do paciente, "
     "um conjunto de regras percorre o grafo de habilidades e ordena os "
@@ -204,7 +232,8 @@ st.caption(
     "avaliação profissional; as regras ainda estão em validação."
 )
 
-tab_labels = ["1. Formulário", "2. Resultado", "3. Explicação", "4. Grafo"]
+tab_labels = ["1. Formulário", "2. Resultado", "3. Explicação", "4. Grafo",
+              "5. Avaliação"]
 if "active_tab" not in st.session_state:
     st.session_state["active_tab"] = tab_labels[0]
 if "form_answers" not in st.session_state:
@@ -300,6 +329,66 @@ active_tab_index = tab_labels.index(active_tab)
 
 if active_tab_index == 0:
     st.subheader("Classificação das habilidades")
+
+    with st.expander("Como usar a plataforma", expanded=True):
+        st.markdown(
+            """
+O Trilha sugere intervenções a partir do desempenho do paciente em 25
+habilidades de autocuidado e motoras. O uso segue as abas no topo da página:
+
+1. **Formulário.** Para cada habilidade, marque o desempenho registrado no
+   prontuário: *Independente*, *Realiza com auxílio* ou *Não realiza*. Se não
+   houver registro sobre uma habilidade, deixe-a em branco: ela não entra no
+   cálculo. Ao terminar, clique em **Processar classificação**.
+2. **Resultado.** Mostra os tratamentos indicados, em ordem de pontuação, e o
+   motivo de cada indicação (quais respostas contribuíram). Também aparecem
+   alertas de **inconsistência**, quando duas respostas se contradizem (por
+   exemplo, Escovação independente com Preensão "não realiza"). Os alertas não
+   mudam a recomendação, mas indicam que vale revisar o formulário.
+3. **Explicação.** Mostra como o conhecimento está organizado: quais
+   habilidades cada tratamento trabalha, as relações entre habilidades
+   (pré-requisito, composição e facilitação) e os itens do Inventário Portage
+   Operacionalizado que fundamentam cada uma.
+4. **Grafo.** Desenha as respostas do paciente como um grafo, ligando as
+   habilidades aos tratamentos e destacando o que contribuiu para cada
+   pontuação.
+5. **Avaliação.** Depois de usar o protótipo, responda ao questionário de
+   usabilidade (SUS), com 10 afirmações, em cerca de 2 minutos.
+
+No menu lateral, em **Ferramentas de teste**, é possível importar um formulário
+já preenchido (CSV), baixar as respostas atuais ou preencher o formulário
+rapidamente com configurações prontas.
+
+O resultado é um **apoio à decisão** da equipe e não substitui a avaliação
+profissional.
+"""
+        )
+
+    with st.expander("Como usar a plataforma (vídeo)", expanded=True):
+        if VIDEO_TUTORIAL_URL:
+            st.video(VIDEO_TUTORIAL_URL)
+        elif VIDEO_TUTORIAL_ARQUIVO.exists():
+            st.video(str(VIDEO_TUTORIAL_ARQUIVO))
+        else:
+            st.markdown(
+                """
+                <div style="aspect-ratio:16/9; max-width:720px; margin:0 auto;
+                            border:2px dashed #9aa0a6; border-radius:12px;
+                            display:flex; flex-direction:column; align-items:center;
+                            justify-content:center; background:rgba(127,127,127,0.08);
+                            text-align:center; padding:1rem;">
+                    <div style="font-size:3rem; line-height:1;">&#9654;</div>
+                    <div style="font-weight:600; margin-top:0.5rem;">
+                        Vídeo tutorial em breve
+                    </div>
+                    <div style="opacity:0.75; font-size:0.9rem; margin-top:0.25rem;">
+                        Aqui será explicado como preencher o formulário e
+                        interpretar o resultado.
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
     with st.expander("Escopo do formulário", expanded=True):
         st.markdown(
@@ -645,6 +734,131 @@ if active_tab_index == 3:
             f'</span>{label}',
             unsafe_allow_html=True,
         )
+
+if active_tab_index == 4:
+    st.subheader("Avaliação de usabilidade do protótipo (SUS)")
+    st.markdown(
+        "Esta avaliação usa a **System Usability Scale (SUS)**, um questionário "
+        "padronizado de 10 afirmações sobre a facilidade de uso de um sistema. "
+        "Leva cerca de 2 minutos. Responda **depois de usar o protótipo** "
+        "(preencher o formulário, ver o resultado e a explicação), marcando o "
+        "quanto você concorda com cada afirmação. Responda de forma espontânea; "
+        "não há resposta certa ou errada."
+    )
+    st.caption(
+        "Versão brasileira: Lourenço, Carmona e Lopes (2022), adaptada de "
+        "Brooke (1996). As respostas são anônimas; a identificação é opcional."
+    )
+
+    if st.session_state.get("sus_enviado"):
+        registro = st.session_state["sus_enviado"]
+        nota = registro["pontuacao_sus"]
+        st.success("Obrigado! Sua avaliação foi registrada.")
+        status_email = st.session_state.get("sus_email")
+        if status_email == "erro":
+            st.caption("Não foi possível enviar a cópia por e-mail; a avaliação "
+                       "ficou salva no servidor.")
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Sua pontuação SUS", f"{nota:.1f}")
+        c2.metric("Classificação", sus.adjetivo(nota))
+        c3.metric("Aceitabilidade", sus.aceitabilidade(nota))
+        if st.button("Registrar outra avaliação"):
+            del st.session_state["sus_enviado"]
+            st.rerun()
+    else:
+        opcoes = list(sus.ESCALA)
+        with st.form("form_sus", clear_on_submit=False):
+            col_a, col_b = st.columns(2)
+            participante = col_a.text_input(
+                "Identificação (opcional)",
+                placeholder="Ex.: iniciais ou código P01",
+            )
+            perfil = col_b.selectbox("Perfil", sus.PERFIS, index=None,
+                                     placeholder="Selecione")
+            st.markdown(
+                "**Escala:** 1 = Discordo totalmente · 2 = Discordo · "
+                "3 = Neutro · 4 = Concordo · 5 = Concordo totalmente"
+            )
+            respostas_sus = []
+            for i, item in enumerate(sus.ITENS_SUS, start=1):
+                respostas_sus.append(st.radio(
+                    f"**{i}.** {item}",
+                    opcoes,
+                    index=None,
+                    horizontal=True,
+                    format_func=lambda v: f"{v} – {sus.ESCALA[v]}",
+                    key=f"sus_q{i}",
+                ))
+            comentario = st.text_area(
+                "Comentários ou sugestões (opcional, não entra na pontuação)"
+            )
+            enviado = st.form_submit_button("Enviar avaliação", type="primary")
+
+        if enviado:
+            faltando = [str(i) for i, r in enumerate(respostas_sus, start=1) if r is None]
+            if faltando:
+                st.error("Responda todas as afirmações. Faltam: "
+                         + ", ".join(faltando) + ".")
+            elif perfil is None:
+                st.error("Selecione o seu perfil.")
+            else:
+                registro = sus.salvar_resposta(participante, perfil,
+                                               respostas_sus, comentario)
+                for i in range(1, 11):
+                    st.session_state.pop(f"sus_q{i}", None)
+                st.session_state["sus_enviado"] = registro
+                st.session_state["sus_email"] = enviar_avaliacao_por_email(registro)
+                st.rerun()
+
+    st.divider()
+    with st.expander("Resultados consolidados (pesquisador)"):
+        linhas = sus.carregar_respostas()
+        r = sus.resumo(linhas)
+        if not r["n"]:
+            st.info("Nenhuma avaliação registrada ainda.")
+        else:
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("Avaliações", r["n"])
+            c2.metric("Média SUS", f"{r['media']:.1f}",
+                      delta=f"{r['media'] - 68:+.1f} vs. média de referência (68)")
+            c3.metric("Classificação da média", r["adjetivo"])
+            c4.metric("Aceitabilidade", r["aceitabilidade"])
+            st.write(
+                f"Desvio padrão: {r['desvio']:.1f} · Mediana: {r['mediana']:.1f} · "
+                f"Mínimo: {r['minimo']:.1f} · Máximo: {r['maximo']:.1f}"
+                + (f" · Alfa de Cronbach: {r['alfa']:.2f}" if r["alfa"] is not None
+                   else " · Alfa de Cronbach: requer ao menos 3 avaliações")
+            )
+
+            st.markdown("**Média de concordância por item** (1 a 5)")
+            st.caption("Itens ímpares são positivos (quanto maior, melhor); "
+                       "itens pares são negativos (quanto menor, melhor).")
+            st.table([
+                {"Item": i, "Afirmação": texto,
+                 "Sentido": "positivo" if i % 2 else "negativo",
+                 "Média": f"{media:.2f}"}
+                for i, (texto, media) in enumerate(
+                    zip(sus.ITENS_SUS, r["media_itens"]), start=1)
+            ])
+
+            st.markdown("**Pontuação por avaliação**")
+            st.bar_chart(
+                {"Pontuação SUS": [l["pontuacao_sus"] for l in linhas]},
+                y_label="SUS (0–100)",
+            )
+            st.download_button(
+                "Baixar respostas (CSV)",
+                data=sus.exportar_csv(linhas),
+                file_name="respostas_sus.csv",
+                mime="text/csv",
+            )
+            st.caption(
+                "Cálculo (Brooke, 1996): itens ímpares valem resposta − 1; itens "
+                "pares valem 5 − resposta; a soma é multiplicada por 2,5. "
+                "Classificação: escala de adjetivos de Bangor, Kortum e Miller "
+                "(2009); aceitabilidade: Bangor, Kortum e Miller (2008). As "
+                "respostas ficam em avaliacoes/respostas_sus.csv."
+            )
 
 st.divider()
 st.caption("Protótipo do TCC2, em desenvolvimento. Os nomes das intervenções e regras "

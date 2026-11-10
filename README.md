@@ -1,4 +1,4 @@
-# Protótipo TCC — Recomendação baseada em regras e grafo
+# Trilha — recomendação explicável de intervenções (protótipo do TCC)
 
 ## Objetivo
 
@@ -114,3 +114,23 @@ Os nomes e pesos deste protótipo são apenas ilustrativos. Para a versão acad�
 - quais resultados devem ser considerados "sem indicação suficiente".
 
 Uma etapa particularmente importante é validar as regras com especialistas e registrar o racional de cada regra.
+
+## Avaliação de usabilidade (SUS)
+
+A aba **5. Avaliação** aplica a *System Usability Scale* (Brooke, 1996), na versão
+brasileira de Lourenço, Carmona e Lopes (2022, *Aquichan* 22(2), e2228). São 10
+afirmações respondidas de 1 (discordo totalmente) a 5 (concordo totalmente).
+
+- Pontuação: itens ímpares valem `resposta − 1`, itens pares valem `5 − resposta`;
+  a soma × 2,5 dá um valor de 0 a 100. A média de referência é 68.
+- Classificação pela escala de adjetivos de Bangor, Kortum e Miller (2009) e
+  aceitabilidade (Bangor, Kortum e Miller, 2008).
+- As respostas são gravadas em `avaliacoes/respostas_sus.csv` (separador `;`) e
+  podem ser baixadas na própria aba, junto com média, desvio padrão, mediana,
+  média por item e alfa de Cronbach (a partir de 3 avaliações).
+- O cálculo fica em `avaliacao_sus.py`.
+- **Cópia por e-mail (opcional):** copie `.streamlit/secrets.toml.exemplo` para
+  `.streamlit/secrets.toml` e preencha a seção `[email]` com uma senha de app do
+  Gmail. A cada avaliação, chega um e-mail com as respostas e, em anexo, o CSV com
+  todas as avaliações. Sem esse arquivo, o envio fica desligado; uma falha no envio
+  não impede que a avaliação seja salva.
