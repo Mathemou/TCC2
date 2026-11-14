@@ -61,6 +61,7 @@ PESO_MAXIMO = 2                 # peso de "Não realiza"
 # Habilidades do formulário
 # ---------------------------------------------------------------------
 SKILL_CATALOG = {
+    # autocuidado (10)
     "AC01": "Alimentação",
     "AC02": "Escovação",
     "AC03": "Fio dental",
@@ -71,11 +72,18 @@ SKILL_CATALOG = {
     "AC08": "Vestuário",
     "AC09": "Manuseio de ajustes",
     "AC10": "Tarefas de banheiro",
+    # motor grosso (10)
     "MO01": "Locomoção geral",
-    "MO02": "Locomoção específica",
+    "MO02": "Subir e descer escadas",
+    "MO16": "Saltos",
+    "MO17": "Brinquedos de parque",
+    "MO18": "Triciclo, bicicleta e patinete",
     "MO03": "Equilíbrio estático",
     "MO04": "Equilíbrio dinâmico",
-    "MO05": "Arremessar, receber, rolar e chutar bolas",
+    "MO05": "Arremessar e rolar bola",
+    "MO19": "Receber e quicar bola",
+    "MO20": "Chutar e rebater bola",
+    # motor fino (10)
     "MO06": "Preensão",
     "MO07": "Encaixe de pinos e argolas",
     "MO08": "Empilhar peças",
@@ -115,9 +123,11 @@ TREATMENTS = {
     "Treino de habilidades motoras grossas": {
         "type": "especifico",
         "domain": "motor",
-        "skills": ["Locomoção geral", "Locomoção específica",
+        "skills": ["Locomoção geral", "Subir e descer escadas", "Saltos",
+                   "Brinquedos de parque", "Triciclo, bicicleta e patinete",
                    "Equilíbrio estático", "Equilíbrio dinâmico",
-                   "Arremessar, receber, rolar e chutar bolas"],
+                   "Arremessar e rolar bola", "Receber e quicar bola",
+                   "Chutar e rebater bola"],
         "priority": 1,
     },
     "Treino de habilidades motoras finas": {

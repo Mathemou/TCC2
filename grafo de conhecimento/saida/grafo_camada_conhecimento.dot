@@ -38,10 +38,15 @@ digraph conhecimento {
   con_autocuidado -> hab_AC06 [lhead=cluster_autocuidado, label="refereSe (todas)", style=dashed, color="#2563EB", fontcolor="#2563EB"];
   subgraph cluster_grosso { label="Habilidades motoras grossas (formulário)"; style="rounded,dashed"; color="#999999"; fontsize=11;
     hab_MO01 [label="MO01 – Locomoção geral\n«Caminhar»\nIPO desde 0-1 anos", fillcolor="#FFD9DD"];
-    hab_MO02 [label="MO02 – Locomoção específica\n«SubirEscadas»\nIPO desde 1-2 anos", fillcolor="#FFD9DD"];
+    hab_MO02 [label="MO02 – Subir e descer escadas\n«SubirEscadas»\nIPO desde 1-2 anos", fillcolor="#FFD9DD"];
+    hab_MO16 [label="MO16 – Saltos\n«HabilidadeMotora»\nIPO desde 2-3 anos", fillcolor="#FFD9DD"];
+    hab_MO17 [label="MO17 – Brinquedos de parque\n«HabilidadeMotora»\nIPO desde 1-2 anos", fillcolor="#FFD9DD"];
+    hab_MO18 [label="MO18 – Triciclo, bicicleta e patinete\n«HabilidadeMotora»\nIPO desde 3-4 anos", fillcolor="#FFD9DD"];
     hab_MO03 [label="MO03 – Equilíbrio estático\n«HabilidadeMotora»\nIPO desde 0-1 anos", fillcolor="#FFD9DD"];
     hab_MO04 [label="MO04 – Equilíbrio dinâmico\n«HabilidadeMotora»\nIPO desde 3-4 anos", fillcolor="#FFD9DD"];
-    hab_MO05 [label="MO05 – Arremessar, receber, rolar e chutar bolas\n«HabilidadeMotora»\nIPO desde 1-2 anos", fillcolor="#FFD9DD"];
+    hab_MO05 [label="MO05 – Arremessar e rolar bola\n«HabilidadeMotora»\nIPO desde 1-2 anos", fillcolor="#FFD9DD"];
+    hab_MO19 [label="MO19 – Receber e quicar bola\n«HabilidadeMotora»\nIPO desde 3-4 anos", fillcolor="#FFD9DD"];
+    hab_MO20 [label="MO20 – Chutar e rebater bola\n«HabilidadeMotora»\nIPO desde 2-3 anos", fillcolor="#FFD9DD"];
   }
   con_motor_grosso -> hab_MO03 [lhead=cluster_grosso, label="refereSe (todas)", style=dashed, color="#2563EB", fontcolor="#2563EB"];
   subgraph cluster_fino { label="Habilidades motoras finas (formulário)"; style="rounded,dashed"; color="#999999"; fontsize=11;
@@ -80,6 +85,7 @@ digraph conhecimento {
   hab_MO03 -> hab_MO01 [label="PR15", color="#DC2626", fontcolor="#DC2626", penwidth=1.4, constraint=false, fontsize=7];
   hab_MO01 -> hab_MO02 [label="PR16", color="#DC2626", fontcolor="#DC2626", penwidth=1.4, constraint=false, fontsize=7];
   hab_MO03 -> hab_MO04 [label="PR17", color="#DC2626", fontcolor="#DC2626", penwidth=1.4, constraint=false, fontsize=7];
+  hab_MO01 -> hab_MO16 [label="PR18", color="#DC2626", fontcolor="#DC2626", penwidth=1.4, constraint=false, fontsize=7];
   hab_AC09 -> hab_AC08 [label="CO01", color="#7C3AED", fontcolor="#7C3AED", penwidth=1.4, arrowhead=diamond, constraint=false, fontsize=7];
   hab_AC08 -> hab_AC10 [label="CO02", color="#7C3AED", fontcolor="#7C3AED", penwidth=1.4, arrowhead=diamond, constraint=false, fontsize=7];
   hab_MO04 -> hab_MO02 [label="FA01", color="#D97706", fontcolor="#D97706", style=dashed, constraint=false, fontsize=7];
@@ -89,5 +95,6 @@ digraph conhecimento {
   hab_MO12 -> hab_MO14 [label="FA05", color="#D97706", fontcolor="#D97706", style=dashed, constraint=false, fontsize=7];
   hab_MO08 -> hab_MO11 [label="FA06", color="#D97706", fontcolor="#D97706", style=dashed, constraint=false, fontsize=7];
   hab_MO07 -> hab_MO11 [label="FA07", color="#D97706", fontcolor="#D97706", style=dashed, constraint=false, fontsize=7];
+  hab_MO04 -> hab_MO16 [label="FA08", color="#D97706", fontcolor="#D97706", style=dashed, constraint=false, fontsize=7];
   legrel [shape=note, fillcolor="#FFFFFF", fontsize=9, label="Relações (IPO):\l— vermelho: pré-requisito (PR)\l◆ roxo: composição (CO), losango no lado do todo\l- - laranja: facilitação (FA)\l"];
 }

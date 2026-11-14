@@ -67,7 +67,7 @@ SUBKIND_DO_ITEM = {
     "AC09": "Calcados",          # validar
     "AC10": "UsoBanheiro",
     "MO01": "Caminhar",
-    "MO02": "SubirEscadas",      # validar
+    "MO02": "SubirEscadas",
 }
 
 HABILIDADES_FORA_DO_FORMULARIO = {
@@ -146,7 +146,8 @@ TRATAMENTOS = {
     "Treino de habilidades motoras grossas": {
         "id": "trat_motor_grosso", "conhecimento": "con_motor_grosso",
         "especialista": "esp_FISIO",
-        "descricao": "Intervenção voltada à locomoção, equilíbrio e atividades com bola.",
+        "descricao": "Intervenção voltada à locomoção, escadas, saltos, brinquedos de "
+                     "parque, triciclo e bicicleta, equilíbrio e atividades com bola.",
     },
     "Treino de habilidades motoras finas": {
         "id": "trat_motor_fino", "conhecimento": "con_motor_fino",
@@ -180,6 +181,7 @@ PACIENTES = {
             "AC01": A, "AC02": N, "AC03": N, "AC04": A, "AC05": N,
             "AC06": A, "AC07": A, "AC08": N, "AC09": N, "AC10": A,
             "MO01": I, "MO02": I, "MO03": I, "MO04": A, "MO05": I,
+            "MO16": I, "MO17": I, "MO18": I, "MO19": I, "MO20": I,
             "MO06": I, "MO07": I, "MO08": I, "MO09": A, "MO10": B,
             "MO11": I, "MO12": I, "MO13": A, "MO14": B, "MO15": A,
         },
@@ -193,6 +195,7 @@ PACIENTES = {
             "AC01": A, "AC02": I, "AC03": B, "AC04": I, "AC05": I,
             "AC06": I, "AC07": I, "AC08": A, "AC09": A, "AC10": I,
             "MO01": I, "MO02": I, "MO03": I, "MO04": A, "MO05": I,
+            "MO16": I, "MO17": I, "MO18": I, "MO19": I, "MO20": I,
             "MO06": N, "MO07": N, "MO08": A, "MO09": N, "MO10": A,
             "MO11": A, "MO12": N, "MO13": N, "MO14": N, "MO15": A,
         },
@@ -689,7 +692,7 @@ def dot_camada_conhecimento() -> str:
 
 
 def dot_relacoes() -> str:
-    """Somente as relações entre as 25 habilidades (pré-requisito, composição, facilitação)."""
+    """Somente as relações entre as 30 habilidades (pré-requisito, composição, facilitação)."""
     L = ["digraph relacoes {",
          '  graph [rankdir=LR, fontname="Helvetica", nodesep=0.25, ranksep=0.9, newrank=true, '
          'label="Relações entre habilidades derivadas do Inventário Portage Operacionalizado (IPO)", '

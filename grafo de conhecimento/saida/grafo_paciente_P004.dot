@@ -19,7 +19,7 @@ digraph paciente_P004 {
     av_MO14 [label="«Avaliação» MO14  nivel = Moderado", fillcolor="#FEF08A", fontsize=9];
   }
   av_MO04 -> pessoa [ltail=cluster_com, label="pertenceA (11 avaliações)", color="#9CA3AF", style=bold, constraint=false];
-  subgraph cluster_sem { label="Avaliações sem dificuldade ou não avaliadas — 14"; style="rounded,dashed"; color="#999999"; fontsize=11;
+  subgraph cluster_sem { label="Avaliações sem dificuldade ou não avaliadas — 19"; style="rounded,dashed"; color="#999999"; fontsize=11;
     av_AC01 [label="«Avaliação» AC01  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
     av_AC04 [label="«Avaliação» AC04  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
     av_AC06 [label="«Avaliação» AC06  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
@@ -27,15 +27,20 @@ digraph paciente_P004 {
     av_AC10 [label="«Avaliação» AC10  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
     av_MO01 [label="«Avaliação» MO01  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
     av_MO02 [label="«Avaliação» MO02  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
+    av_MO16 [label="«Avaliação» MO16  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
+    av_MO17 [label="«Avaliação» MO17  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
+    av_MO18 [label="«Avaliação» MO18  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
     av_MO03 [label="«Avaliação» MO03  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
     av_MO05 [label="«Avaliação» MO05  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
+    av_MO19 [label="«Avaliação» MO19  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
+    av_MO20 [label="«Avaliação» MO20  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
     av_MO07 [label="«Avaliação» MO07  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
     av_MO08 [label="«Avaliação» MO08  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
     av_MO10 [label="«Avaliação» MO10  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
     av_MO11 [label="«Avaliação» MO11  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
     av_MO15 [label="«Avaliação» MO15  nivel = Alto", fillcolor="#BBF7D0", fontsize=9];
   }
-  av_MO03 -> pessoa [ltail=cluster_sem, label="pertenceA (14 avaliações)", color="#9CA3AF", style=bold, constraint=false];
+  av_MO18 -> pessoa [ltail=cluster_sem, label="pertenceA (19 avaliações)", color="#9CA3AF", style=bold, constraint=false];
   hab_AC02 [label="Escovação  «HigieneBucal»", fillcolor="#FFD9DD", fontsize=9];
   av_AC02 -> hab_AC02 [label="avalia", fontsize=7];
   hab_AC03 [label="Fio dental  «HigieneBucal»", fillcolor="#FFD9DD", fontsize=9];
@@ -70,12 +75,22 @@ digraph paciente_P004 {
   av_AC10 -> hab_AC10 [label="avalia", fontsize=7];
   hab_MO01 [label="Locomoção geral  «Caminhar»", fillcolor="#FFD9DD", fontsize=9];
   av_MO01 -> hab_MO01 [label="avalia", fontsize=7];
-  hab_MO02 [label="Locomoção específica  «SubirEscadas»", fillcolor="#FFD9DD", fontsize=9];
+  hab_MO02 [label="Subir e descer escadas  «SubirEscadas»", fillcolor="#FFD9DD", fontsize=9];
   av_MO02 -> hab_MO02 [label="avalia", fontsize=7];
+  hab_MO16 [label="Saltos  «HabilidadeMotora»", fillcolor="#FFD9DD", fontsize=9];
+  av_MO16 -> hab_MO16 [label="avalia", fontsize=7];
+  hab_MO17 [label="Brinquedos de parque  «HabilidadeMotora»", fillcolor="#FFD9DD", fontsize=9];
+  av_MO17 -> hab_MO17 [label="avalia", fontsize=7];
+  hab_MO18 [label="Triciclo, bicicleta e patinete  «HabilidadeMotora»", fillcolor="#FFD9DD", fontsize=9];
+  av_MO18 -> hab_MO18 [label="avalia", fontsize=7];
   hab_MO03 [label="Equilíbrio estático  «HabilidadeMotora»", fillcolor="#FFD9DD", fontsize=9];
   av_MO03 -> hab_MO03 [label="avalia", fontsize=7];
-  hab_MO05 [label="Arremessar, receber, rolar e chutar bolas  «HabilidadeMotora»", fillcolor="#FFD9DD", fontsize=9];
+  hab_MO05 [label="Arremessar e rolar bola  «HabilidadeMotora»", fillcolor="#FFD9DD", fontsize=9];
   av_MO05 -> hab_MO05 [label="avalia", fontsize=7];
+  hab_MO19 [label="Receber e quicar bola  «HabilidadeMotora»", fillcolor="#FFD9DD", fontsize=9];
+  av_MO19 -> hab_MO19 [label="avalia", fontsize=7];
+  hab_MO20 [label="Chutar e rebater bola  «HabilidadeMotora»", fillcolor="#FFD9DD", fontsize=9];
+  av_MO20 -> hab_MO20 [label="avalia", fontsize=7];
   hab_MO07 [label="Encaixe de pinos e argolas  «HabilidadeMotora»", fillcolor="#FFD9DD", fontsize=9];
   av_MO07 -> hab_MO07 [label="avalia", fontsize=7];
   hab_MO08 [label="Empilhar peças  «HabilidadeMotora»", fillcolor="#FFD9DD", fontsize=9];
@@ -120,7 +135,7 @@ digraph paciente_P004 {
   rec3 -> av_MO06 [color="#7C3AED", arrowsize=0.5, penwidth=0.9];
   rec3 -> av_MO12 [color="#7C3AED", arrowsize=0.5, penwidth=0.9];
   rec3 -> av_MO14 [color="#7C3AED", arrowsize=0.5, penwidth=0.9];
-  naoind [shape=note, fillcolor="#F9FAFB", fontsize=9, label="Não indicados (sem Recomendação):\lTreino de habilidades motoras grossas: 9.3%\l"];
+  naoind [shape=note, fillcolor="#F9FAFB", fontsize=9, label="Não indicados (sem Recomendação):\lTreino de habilidades motoras grossas: 6.0%\l"];
   { rank=same; naoind; prontuario; }
   inc_CO02 [label="«Inconsistência» Moderada\nviolaRelacao CO02 (Composição)", shape=box, style="filled,rounded,bold", fillcolor="#FFF1F2", color="#D97706", fontcolor="#D97706", fontsize=9];
   inc_CO02 -> av_AC08 [label="avaliacaoOrigem", color="#D97706", fontcolor="#D97706", style=bold, fontsize=7];

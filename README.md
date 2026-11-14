@@ -30,16 +30,28 @@ Todas as habilidades começam sem seleção. Quando uma pergunta permanece sem
 preenchimento, ela é considerada uma habilidade que não foi trabalhada e não
 contribui para a pontuação do grafo.
 
-O formulário contém 25 habilidades:
+O formulário contém 30 habilidades, 10 para cada tratamento específico:
 
 - Autocuidado: Alimentação, Escovação, Fio dental, Cuidado com o corpo,
   Cuidado com o cabelo, Cuidado com o rosto, Cuidado com as mãos, Vestuário,
   Manuseio de ajustes e Tarefas de banheiro.
-- Motor: Locomoção geral, Locomoção específica, Equilíbrio estático,
-  Equilíbrio dinâmico, Arremessar, receber, rolar e chutar bolas, Preensão,
-  Encaixe de pinos e argolas, Empilhar peças, Enfiagem de contas, Dobrar papel,
-  Montagem de quebra-cabeças, Preensão e controle de lápis, Escrita, cópia de
-  letras e desenho, Uso de tesoura e Manipulação de fechos, trincos e maçanetas.
+- Motor grosso: Locomoção geral, Subir e descer escadas, Saltos, Brinquedos de
+  parque, Triciclo, bicicleta e patinete, Equilíbrio estático, Equilíbrio
+  dinâmico, Arremessar e rolar bola, Receber e quicar bola e Chutar e rebater bola.
+- Motor fino: Preensão, Encaixe de pinos e argolas, Empilhar peças, Enfiagem de
+  contas, Dobrar papel, Montagem de quebra-cabeças, Preensão e controle de lápis,
+  Escrita, cópia de letras e desenho, Uso de tesoura e Manipulação de fechos,
+  trincos e maçanetas.
+
+O motor grosso tinha 5 habilidades. Com tão poucas, uma única dificuldade já
+indicava o tratamento, o que quase não acontecia nos outros dois. Por isso ele
+foi ampliado para 10, usando apenas itens da área motora do IPO: a antiga
+"Locomoção específica" foi dividida em Escadas, Saltos e Brinquedos de parque; a
+antiga habilidade de bolas foi dividida em três; e Triciclo, bicicleta e
+patinete foi criada com itens do IPO que ainda não estavam mapeados (M-87, M-107,
+M-131, M-132, M-135). Outros itens motores grossos que não estavam mapeados
+também entraram nas novas habilidades (M-60, M-88, M-100, M-101, M-115, M-128,
+M-133, M-136, M-138, M-140).
 
 ### Grafo
 
@@ -55,7 +67,7 @@ Existem três tipos principais de relação:
      não é modelada.
    - ficam em `base_conhecimento/relacoes_habilidades.csv`, com os itens do IPO e a
      justificativa de cada uma, e podem ser editadas no Excel (separador `;`). O mapeamento
-     das 25 habilidades para os itens do IPO está em `base_conhecimento/habilidades_ipo.csv`.
+     das 30 habilidades para os itens do IPO está em `base_conhecimento/habilidades_ipo.csv`.
 
 3. **resposta → peso**
    - a resposta do formulário transforma a classificação em uma evidência quantitativa.
@@ -129,6 +141,13 @@ afirmações respondidas de 1 (discordo totalmente) a 5 (concordo totalmente).
   podem ser baixadas na própria aba, junto com média, desvio padrão, mediana,
   média por item e alfa de Cronbach (a partir de 3 avaliações).
 - O cálculo fica em `avaliacao_sus.py`.
+- Depois da SUS há três perguntas complementares sobre o formulário, que **não
+  entram na pontuação SUS**: (A) se a quantidade de perguntas é adequada (de
+  "muito poucas" a "excessivas"); (B) se as habilidades cobrem de forma
+  satisfatória o desempenho em autocuidado e motricidade (escala de 1 a 5); e
+  (C) sugestões de habilidades a incluir, dividir ou agrupar (texto livre). O
+  resumo aparece nos resultados consolidados e as respostas vão no CSV e no
+  e-mail.
 - **Cópia por e-mail (opcional):** copie `.streamlit/secrets.toml.exemplo` para
   `.streamlit/secrets.toml` e preencha a seção `[email]` com uma senha de app do
   Gmail. A cada avaliação, chega um e-mail com as respostas e, em anexo, o CSV com

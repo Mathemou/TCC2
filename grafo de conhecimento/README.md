@@ -15,12 +15,12 @@ Prontuário → Avaliações → Relações entre habilidades (IPO) → Inconsis
 
 | Arquivo | Conteúdo |
 |---|---|
-| `../base_conhecimento/habilidades_ipo.csv` | Itens do IPO (com faixa etária) associados a cada uma das 25 habilidades |
-| `../base_conhecimento/relacoes_habilidades.csv` | As 26 relações tipadas, com os itens do IPO, a evidência e a justificativa de cada uma |
+| `../base_conhecimento/habilidades_ipo.csv` | Itens do IPO (com faixa etária) associados a cada uma das 30 habilidades |
+| `../base_conhecimento/relacoes_habilidades.csv` | As 28 relações tipadas, com os itens do IPO, a evidência e a justificativa de cada uma |
 | `gerar_grafo_conhecimento.py` | Gera tudo a partir de `../motor_regras.py` e dos CSVs |
 | `shapes.ttl` | Regras de validação SHACL |
 | `grafo.corrigido.tonto` | Ontologia sugerida (validada com o `tonto-cli`) |
-| `saida/grafo_conhecimento.ttl` | **O grafo**: TBox em gUFO + ABox, com 2041 triplas |
+| `saida/grafo_conhecimento.ttl` | **O grafo**: TBox em gUFO + ABox, com 2247 triplas |
 | `saida/relatorio_validacao.txt` | SHACL, base de conhecimento e conferências SPARQL × motor |
 | `saida/grafo_relacoes_habilidades.png/.svg` | **Somente as relações entre as habilidades**, por tipo |
 | `saida/grafo_camada_conhecimento.png/.svg` | Especialista → Conhecimento → Tratamento/Habilidade |
@@ -70,12 +70,12 @@ Resumo das relações (detalhes e justificativas no CSV e na figura `grafo_relac
   - Preensão → Escovação, Alimentação, Fio dental, Cuidado com o cabelo e Manuseio de ajustes;
   - Preensão → Lápis, Encaixe, Empilhar, Contas, Dobrar papel, Quebra-cabeças, Tesoura e Fechos/maçanetas;
   - Lápis → Escrita/desenho;
-  - Equilíbrio estático → Locomoção geral → Locomoção específica;
+  - Equilíbrio estático → Locomoção geral → Subir e descer escadas e Saltos;
   - Equilíbrio estático → Equilíbrio dinâmico.
 - **Composições:** Manuseio de ajustes ◆ Vestuário (A-54/A-58/A-81 ressalvam os fechos) e
   Vestuário ◆ Tarefas de banheiro (A-85).
 - **Facilitações:**
-  - Equilíbrio dinâmico → Locomoção específica;
+  - Equilíbrio dinâmico → Subir e descer escadas e Saltos;
   - Equilíbrio estático → Vestuário;
   - Locomoção geral → Tarefas de banheiro;
   - Fechos/maçanetas → Manuseio de ajustes;

@@ -1,4 +1,4 @@
-Triplas no grafo: 2041
+Triplas no grafo: 2247
 Parâmetros: limiar mínimo 15% (R6), limiar da integrada 30% com mínimo de 2 tratamentos (R5)
 
 == Validação SHACL ==
@@ -11,14 +11,14 @@ Conforms: True
 P001 — dificuldades predominantes de autocuidado
   Treino de habilidades de autocuidado          motor= 60.5%  sparql= 60.5%  1º indicado, prioridade Alta   OK
   Treino de habilidades motoras finas           motor= 11.3%  sparql= 11.3%  não indicado                   OK
-  Treino de habilidades motoras grossas         motor=  9.3%  sparql=  9.3%  não indicado                   OK
+  Treino de habilidades motoras grossas         motor=  6.0%  sparql=  6.0%  não indicado                   OK
   Intervenção integrada autocuidado + motor     motor=  0.0%  sparql=  0.0%  não indicado                   OK
 
 P002 — dificuldades predominantes de motricidade fina
   Intervenção integrada autocuidado + motor     motor= 34.9%  sparql= 34.9%  1º indicado, prioridade Alta   OK
   Treino de habilidades motoras finas           motor= 86.1%  sparql= 86.1%  2º indicado, prioridade Media  OK
   Treino de habilidades de autocuidado          motor= 34.9%  sparql= 34.9%  3º indicado, prioridade Baixa  OK
-  Treino de habilidades motoras grossas         motor=  9.3%  sparql=  9.3%  não indicado                   OK
+  Treino de habilidades motoras grossas         motor=  6.0%  sparql=  6.0%  não indicado                   OK
 
 P003 — sem dificuldades identificadas (caso controle)
   Treino de habilidades de autocuidado          motor=  0.0%  sparql=  0.0%  não indicado                   OK
@@ -30,18 +30,18 @@ P004 — dificuldades distribuídas entre autocuidado e motricidade fina
   Intervenção integrada autocuidado + motor     motor= 38.5%  sparql= 38.5%  1º indicado, prioridade Alta   OK
   Treino de habilidades de autocuidado          motor= 42.1%  sparql= 42.1%  2º indicado, prioridade Media  OK
   Treino de habilidades motoras finas           motor= 38.5%  sparql= 38.5%  3º indicado, prioridade Baixa  OK
-  Treino de habilidades motoras grossas         motor=  9.3%  sparql=  9.3%  não indicado                   OK
+  Treino de habilidades motoras grossas         motor=  6.0%  sparql=  6.0%  não indicado                   OK
 
 P005 — formulário com respostas inconsistentes
   Intervenção integrada autocuidado + motor     motor= 40.4%  sparql= 40.4%  1º indicado, prioridade Alta   OK
   Treino de habilidades motoras finas           motor= 85.2%  sparql= 85.2%  2º indicado, prioridade Media  OK
   Treino de habilidades de autocuidado          motor= 40.4%  sparql= 40.4%  3º indicado, prioridade Baixa  OK
-  Treino de habilidades motoras grossas         motor= 24.1%  sparql= 24.1%  4º indicado, prioridade Baixa  OK
+  Treino de habilidades motoras grossas         motor= 14.0%  sparql= 14.0%  não indicado                   OK
 
 Divergências: 0
 
 == Base de conhecimento (relações derivadas do IPO) ==
-Relações: Pré-requisito = 17, Composição = 2, Facilitação = 7
+Relações: Pré-requisito = 18, Composição = 2, Facilitação = 8
   Sem problemas (ciclos, duplicatas, ordem das faixas etárias do IPO).
 
 == Inconsistências (R7): SPARQL sobre o grafo x motor ==

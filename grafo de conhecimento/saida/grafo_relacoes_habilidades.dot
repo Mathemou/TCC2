@@ -16,10 +16,15 @@ digraph relacoes {
   }
   subgraph cluster_grosso { label="Motor grosso"; style="rounded,dashed"; color="#999999"; fontsize=12;
     hab_MO01 [label="Locomoção geral\nM-44 (0-1), M-45 (0-1), M-55 (1-2) …", fillcolor="#E0F2FE"];
-    hab_MO02 [label="Locomoção específica\nM-46 (1-2), M-56 (1-2), M-61 (1-2) …", fillcolor="#E0F2FE"];
+    hab_MO02 [label="Subir e descer escadas\nM-46 (1-2), M-56 (1-2), M-61 (1-2) …", fillcolor="#E0F2FE"];
+    hab_MO16 [label="Saltos\nM-66 (2-3), M-83 (3-4), M-99 (4-5) …", fillcolor="#E0F2FE"];
+    hab_MO17 [label="Brinquedos de parque\nM-60 (1-2), M-88 (3-4), M-89 (3-4) …", fillcolor="#E0F2FE"];
+    hab_MO18 [label="Triciclo, bicicleta e patinete\nM-87 (3-4), M-107 (4-5), M-131 (5-6) …", fillcolor="#E0F2FE"];
     hab_MO03 [label="Equilíbrio estático\nM-37 (0-1), M-96 (4-5), M-139 (5-6)", fillcolor="#E0F2FE"];
     hab_MO04 [label="Equilíbrio dinâmico\nM-85 (3-4), M-98 (4-5), M-113 (5-6)", fillcolor="#E0F2FE"];
-    hab_MO05 [label="Arremessar, receber, rolar e chutar bolas\nM-48 (1-2), M-69 (2-3), M-76 (2-3) …", fillcolor="#E0F2FE"];
+    hab_MO05 [label="Arremessar e rolar bola\nM-48 (1-2), M-69 (2-3)", fillcolor="#E0F2FE"];
+    hab_MO19 [label="Receber e quicar bola\nM-93 (3-4), M-102 (4-5), M-120 (5-6) …", fillcolor="#E0F2FE"];
+    hab_MO20 [label="Chutar e rebater bola\nM-76 (2-3), M-84 (3-4), M-129 (5-6)", fillcolor="#E0F2FE"];
   }
   subgraph cluster_fino { label="Motor fino"; style="rounded,dashed"; color="#999999"; fontsize=12;
     hab_MO06 [label="Preensão\nM-02 (0-1), M-28 (0-1), M-29 (0-1) …", fillcolor="#EDE9FE"];
@@ -50,6 +55,7 @@ digraph relacoes {
   hab_MO03 -> hab_MO01 [label="PR15", color="#DC2626", fontcolor="#DC2626", penwidth=1.6];
   hab_MO01 -> hab_MO02 [label="PR16", color="#DC2626", fontcolor="#DC2626", penwidth=1.6];
   hab_MO03 -> hab_MO04 [label="PR17", color="#DC2626", fontcolor="#DC2626", penwidth=1.6];
+  hab_MO01 -> hab_MO16 [label="PR18", color="#DC2626", fontcolor="#DC2626", penwidth=1.6];
   hab_AC09 -> hab_AC08 [label="CO01", color="#7C3AED", fontcolor="#7C3AED", penwidth=1.8, arrowhead=diamond];
   hab_AC08 -> hab_AC10 [label="CO02", color="#7C3AED", fontcolor="#7C3AED", penwidth=1.8, arrowhead=diamond];
   hab_MO04 -> hab_MO02 [label="FA01", color="#D97706", fontcolor="#D97706", style=dashed, constraint=false];
@@ -59,5 +65,6 @@ digraph relacoes {
   hab_MO12 -> hab_MO14 [label="FA05", color="#D97706", fontcolor="#D97706", style=dashed, constraint=false];
   hab_MO08 -> hab_MO11 [label="FA06", color="#D97706", fontcolor="#D97706", style=dashed, constraint=false];
   hab_MO07 -> hab_MO11 [label="FA07", color="#D97706", fontcolor="#D97706", style=dashed, constraint=false];
+  hab_MO04 -> hab_MO16 [label="FA08", color="#D97706", fontcolor="#D97706", style=dashed, constraint=false];
   leg [shape=note, fillcolor="#FFFFFF", fontsize=10, label="Legenda\l— vermelho (PR): pré-requisito — origem é condição para o destino\l◆ roxo (CO): composição — origem é parte do destino (losango no todo)\l- - laranja (FA): facilitação — origem favorece o destino\lItens: A = Autocuidados, M = Desenvolvimento Motor (faixa etária)\l"];
 }

@@ -103,6 +103,41 @@ inst:aval_P001_MO14 a tcc:AvaliacaoHabilidade ;
     tcc:nivel "NaoAvaliado" ;
     tcc:pertenceA inst:pessoa_P001 .
 
+inst:aval_P001_MO16 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P001/MO16: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO16 ;
+    tcc:dataAvaliacao "2026-09-15"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P001 .
+
+inst:aval_P001_MO17 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P001/MO17: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO17 ;
+    tcc:dataAvaliacao "2026-09-15"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P001 .
+
+inst:aval_P001_MO18 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P001/MO18: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO18 ;
+    tcc:dataAvaliacao "2026-09-15"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P001 .
+
+inst:aval_P001_MO19 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P001/MO19: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO19 ;
+    tcc:dataAvaliacao "2026-09-15"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P001 .
+
+inst:aval_P001_MO20 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P001/MO20: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO20 ;
+    tcc:dataAvaliacao "2026-09-15"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P001 .
+
 inst:aval_P002_AC03 a tcc:AvaliacaoHabilidade ;
     rdfs:label "Avaliação P002/AC03: NaoAvaliado"@pt-br ;
     tcc:avalia inst:hab_AC03 ;
@@ -162,6 +197,41 @@ inst:aval_P002_MO04 a tcc:AvaliacaoHabilidade ;
 inst:aval_P002_MO05 a tcc:AvaliacaoHabilidade ;
     rdfs:label "Avaliação P002/MO05: Alto"@pt-br ;
     tcc:avalia inst:hab_MO05 ;
+    tcc:dataAvaliacao "2026-09-16"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P002 .
+
+inst:aval_P002_MO16 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P002/MO16: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO16 ;
+    tcc:dataAvaliacao "2026-09-16"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P002 .
+
+inst:aval_P002_MO17 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P002/MO17: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO17 ;
+    tcc:dataAvaliacao "2026-09-16"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P002 .
+
+inst:aval_P002_MO18 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P002/MO18: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO18 ;
+    tcc:dataAvaliacao "2026-09-16"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P002 .
+
+inst:aval_P002_MO19 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P002/MO19: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO19 ;
+    tcc:dataAvaliacao "2026-09-16"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P002 .
+
+inst:aval_P002_MO20 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P002/MO20: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO20 ;
     tcc:dataAvaliacao "2026-09-16"^^xsd:date ;
     tcc:nivel "Alto" ;
     tcc:pertenceA inst:pessoa_P002 .
@@ -341,6 +411,41 @@ inst:aval_P003_MO15 a tcc:AvaliacaoHabilidade ;
     tcc:nivel "Alto" ;
     tcc:pertenceA inst:pessoa_P003 .
 
+inst:aval_P003_MO16 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P003/MO16: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO16 ;
+    tcc:dataAvaliacao "2026-09-17"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P003 .
+
+inst:aval_P003_MO17 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P003/MO17: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO17 ;
+    tcc:dataAvaliacao "2026-09-17"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P003 .
+
+inst:aval_P003_MO18 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P003/MO18: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO18 ;
+    tcc:dataAvaliacao "2026-09-17"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P003 .
+
+inst:aval_P003_MO19 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P003/MO19: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO19 ;
+    tcc:dataAvaliacao "2026-09-17"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P003 .
+
+inst:aval_P003_MO20 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P003/MO20: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO20 ;
+    tcc:dataAvaliacao "2026-09-17"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P003 .
+
 inst:aval_P004_AC04 a tcc:AvaliacaoHabilidade ;
     rdfs:label "Avaliação P004/AC04: Alto"@pt-br ;
     tcc:avalia inst:hab_AC04 ;
@@ -397,6 +502,41 @@ inst:aval_P004_MO05 a tcc:AvaliacaoHabilidade ;
     tcc:nivel "Alto" ;
     tcc:pertenceA inst:pessoa_P004 .
 
+inst:aval_P004_MO16 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P004/MO16: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO16 ;
+    tcc:dataAvaliacao "2026-09-18"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P004 .
+
+inst:aval_P004_MO17 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P004/MO17: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO17 ;
+    tcc:dataAvaliacao "2026-09-18"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P004 .
+
+inst:aval_P004_MO18 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P004/MO18: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO18 ;
+    tcc:dataAvaliacao "2026-09-18"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P004 .
+
+inst:aval_P004_MO19 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P004/MO19: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO19 ;
+    tcc:dataAvaliacao "2026-09-18"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P004 .
+
+inst:aval_P004_MO20 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P004/MO20: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO20 ;
+    tcc:dataAvaliacao "2026-09-18"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P004 .
+
 inst:aval_P005_AC04 a tcc:AvaliacaoHabilidade ;
     rdfs:label "Avaliação P005/AC04: Alto"@pt-br ;
     tcc:avalia inst:hab_AC04 ;
@@ -432,9 +572,51 @@ inst:aval_P005_MO02 a tcc:AvaliacaoHabilidade ;
     tcc:nivel "Alto" ;
     tcc:pertenceA inst:pessoa_P005 .
 
+inst:aval_P005_MO04 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P005/MO04: Moderado"@pt-br ;
+    tcc:avalia inst:hab_MO04 ;
+    tcc:dataAvaliacao "2026-09-19"^^xsd:date ;
+    tcc:nivel "Moderado" ;
+    tcc:pertenceA inst:pessoa_P005 .
+
 inst:aval_P005_MO05 a tcc:AvaliacaoHabilidade ;
     rdfs:label "Avaliação P005/MO05: Alto"@pt-br ;
     tcc:avalia inst:hab_MO05 ;
+    tcc:dataAvaliacao "2026-09-19"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P005 .
+
+inst:aval_P005_MO16 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P005/MO16: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO16 ;
+    tcc:dataAvaliacao "2026-09-19"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P005 .
+
+inst:aval_P005_MO17 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P005/MO17: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO17 ;
+    tcc:dataAvaliacao "2026-09-19"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P005 .
+
+inst:aval_P005_MO18 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P005/MO18: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO18 ;
+    tcc:dataAvaliacao "2026-09-19"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P005 .
+
+inst:aval_P005_MO19 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P005/MO19: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO19 ;
+    tcc:dataAvaliacao "2026-09-19"^^xsd:date ;
+    tcc:nivel "Alto" ;
+    tcc:pertenceA inst:pessoa_P005 .
+
+inst:aval_P005_MO20 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P005/MO20: Alto"@pt-br ;
+    tcc:avalia inst:hab_MO20 ;
     tcc:dataAvaliacao "2026-09-19"^^xsd:date ;
     tcc:nivel "Alto" ;
     tcc:pertenceA inst:pessoa_P005 .
@@ -757,7 +939,7 @@ inst:rec_P005_1 a tcc:Recomendacao ;
         inst:aval_P005_MO15 ;
     tcc:dataRecomendacao "2026-09-26"^^xsd:date ;
     tcc:destinadaA inst:pessoa_P005 ;
-    tcc:justificativa "1º de 4 indicados; pontuação 40.4% (R5, menor pontuação entre os tratamentos combinados). Treino de habilidades de autocuidado: 40% (≥ limiar 30%); Treino de habilidades motoras finas: 85% (≥ limiar 30%)." ;
+    tcc:justificativa "1º de 3 indicados; pontuação 40.4% (R5, menor pontuação entre os tratamentos combinados). Treino de habilidades de autocuidado: 40% (≥ limiar 30%); Treino de habilidades motoras finas: 85% (≥ limiar 30%)." ;
     tcc:pontuacao 0.4035 ;
     tcc:prioridade "Alta" ;
     tcc:recomenda inst:trat_integrado .
@@ -776,7 +958,7 @@ inst:rec_P005_2 a tcc:Recomendacao ;
         inst:aval_P005_MO15 ;
     tcc:dataRecomendacao "2026-09-26"^^xsd:date ;
     tcc:destinadaA inst:pessoa_P005 ;
-    tcc:justificativa "2º de 4 indicados; pontuação 85.2% = 26/30.5 (R3). Contribuições R1/R2: Preensão: Não realiza (peso 2); Encaixe de pinos e argolas: Realiza com auxílio (peso 1); Empilhar peças: Realiza com auxílio (peso 1); Enfiagem de contas: Não realiza (peso 2); Dobrar papel: Não realiza (peso 2); Montagem de quebra-cabeças: Realiza com auxílio (peso 1); Preensão e controle de lápis: Não realiza (peso 2); Escrita, cópia de letras e desenho: Não realiza (peso 2); Uso de tesoura: Não realiza (peso 2); Manipulação de fechos, trincos e maçanetas: Realiza com auxílio (peso 1); Preensão é pré-requisito de Preensão e controle de lápis [PR06]: Não realiza (peso indireto 1); Preensão e controle de lápis é pré-requisito de Escrita, cópia de letras e desenho [PR07]: Não realiza (peso indireto 1); Preensão é pré-requisito de Encaixe de pinos e argolas [PR08]: Não realiza (peso indireto 1); Preensão é pré-requisito de Empilhar peças [PR09]: Não realiza (peso indireto 1); Preensão é pré-requisito de Enfiagem de contas [PR10]: Não realiza (peso indireto 1); Preensão é pré-requisito de Dobrar papel [PR11]: Não realiza (peso indireto 1); Preensão é pré-requisito de Montagem de quebra-cabeças [PR12]: Não realiza (peso indireto 1); Preensão é pré-requisito de Uso de tesoura [PR13]: Não realiza (peso indireto 1); Preensão é pré-requisito de Manipulação de fechos, trincos e maçanetas [PR14]: Não realiza (peso indireto 1); Preensão e controle de lápis facilita Uso de tesoura [FA05]: Não realiza (peso indireto 0.5); Empilhar peças facilita Montagem de quebra-cabeças [FA06]: Realiza com auxílio (peso indireto 0.25); Encaixe de pinos e argolas facilita Montagem de quebra-cabeças [FA07]: Realiza com auxílio (peso indireto 0.25)." ;
+    tcc:justificativa "2º de 3 indicados; pontuação 85.2% = 26/30.5 (R3). Contribuições R1/R2: Preensão: Não realiza (peso 2); Encaixe de pinos e argolas: Realiza com auxílio (peso 1); Empilhar peças: Realiza com auxílio (peso 1); Enfiagem de contas: Não realiza (peso 2); Dobrar papel: Não realiza (peso 2); Montagem de quebra-cabeças: Realiza com auxílio (peso 1); Preensão e controle de lápis: Não realiza (peso 2); Escrita, cópia de letras e desenho: Não realiza (peso 2); Uso de tesoura: Não realiza (peso 2); Manipulação de fechos, trincos e maçanetas: Realiza com auxílio (peso 1); Preensão é pré-requisito de Preensão e controle de lápis [PR06]: Não realiza (peso indireto 1); Preensão e controle de lápis é pré-requisito de Escrita, cópia de letras e desenho [PR07]: Não realiza (peso indireto 1); Preensão é pré-requisito de Encaixe de pinos e argolas [PR08]: Não realiza (peso indireto 1); Preensão é pré-requisito de Empilhar peças [PR09]: Não realiza (peso indireto 1); Preensão é pré-requisito de Enfiagem de contas [PR10]: Não realiza (peso indireto 1); Preensão é pré-requisito de Dobrar papel [PR11]: Não realiza (peso indireto 1); Preensão é pré-requisito de Montagem de quebra-cabeças [PR12]: Não realiza (peso indireto 1); Preensão é pré-requisito de Uso de tesoura [PR13]: Não realiza (peso indireto 1); Preensão é pré-requisito de Manipulação de fechos, trincos e maçanetas [PR14]: Não realiza (peso indireto 1); Preensão e controle de lápis facilita Uso de tesoura [FA05]: Não realiza (peso indireto 0.5); Empilhar peças facilita Montagem de quebra-cabeças [FA06]: Realiza com auxílio (peso indireto 0.25); Encaixe de pinos e argolas facilita Montagem de quebra-cabeças [FA07]: Realiza com auxílio (peso indireto 0.25)." ;
     tcc:pontuacao 0.8525 ;
     tcc:prioridade "Media" ;
     tcc:recomenda inst:trat_motor_fino .
@@ -792,27 +974,16 @@ inst:rec_P005_3 a tcc:Recomendacao ;
         inst:aval_P005_MO15 ;
     tcc:dataRecomendacao "2026-09-26"^^xsd:date ;
     tcc:destinadaA inst:pessoa_P005 ;
-    tcc:justificativa "3º de 4 indicados; pontuação 40.4% = 11.5/28.5 (R3). Contribuições R1/R2: Alimentação: Realiza com auxílio (peso 1); Fio dental: Realiza com auxílio (peso 1); Cuidado com o cabelo: Realiza com auxílio (peso 1); Manuseio de ajustes: Não realiza (peso 2); Preensão é pré-requisito de Escovação [PR01]: Não realiza (peso indireto 1); Preensão é pré-requisito de Alimentação [PR02]: Não realiza (peso indireto 1); Preensão é pré-requisito de Fio dental [PR03]: Não realiza (peso indireto 1); Preensão é pré-requisito de Cuidado com o cabelo [PR04]: Não realiza (peso indireto 1); Preensão é pré-requisito de Manuseio de ajustes [PR05]: Não realiza (peso indireto 1); Manuseio de ajustes é parte de Vestuário [CO01]: Não realiza (peso indireto 1); Equilíbrio estático facilita Vestuário [FA02]: Realiza com auxílio (peso indireto 0.25); Manipulação de fechos, trincos e maçanetas facilita Manuseio de ajustes [FA04]: Realiza com auxílio (peso indireto 0.25)." ;
+    tcc:justificativa "3º de 3 indicados; pontuação 40.4% = 11.5/28.5 (R3). Contribuições R1/R2: Alimentação: Realiza com auxílio (peso 1); Fio dental: Realiza com auxílio (peso 1); Cuidado com o cabelo: Realiza com auxílio (peso 1); Manuseio de ajustes: Não realiza (peso 2); Preensão é pré-requisito de Escovação [PR01]: Não realiza (peso indireto 1); Preensão é pré-requisito de Alimentação [PR02]: Não realiza (peso indireto 1); Preensão é pré-requisito de Fio dental [PR03]: Não realiza (peso indireto 1); Preensão é pré-requisito de Cuidado com o cabelo [PR04]: Não realiza (peso indireto 1); Preensão é pré-requisito de Manuseio de ajustes [PR05]: Não realiza (peso indireto 1); Manuseio de ajustes é parte de Vestuário [CO01]: Não realiza (peso indireto 1); Equilíbrio estático facilita Vestuário [FA02]: Realiza com auxílio (peso indireto 0.25); Manipulação de fechos, trincos e maçanetas facilita Manuseio de ajustes [FA04]: Realiza com auxílio (peso indireto 0.25)." ;
     tcc:pontuacao 0.4035 ;
     tcc:prioridade "Baixa" ;
     tcc:recomenda inst:trat_autocuidado .
 
-inst:rec_P005_4 a tcc:Recomendacao ;
-    rdfs:label "Recomendação P005 nº4: Treino de habilidades motoras grossas"@pt-br ;
-    tcc:baseadaEm inst:aval_P005_MO03,
-        inst:aval_P005_MO04 ;
-    tcc:dataRecomendacao "2026-09-26"^^xsd:date ;
-    tcc:destinadaA inst:pessoa_P005 ;
-    tcc:justificativa "4º de 4 indicados; pontuação 24.1% = 3.25/13.5 (R3). Contribuições R1/R2: Equilíbrio estático: Realiza com auxílio (peso 1); Equilíbrio dinâmico: Realiza com auxílio (peso 1); Equilíbrio estático é pré-requisito de Locomoção geral [PR15]: Realiza com auxílio (peso indireto 0.5); Equilíbrio estático é pré-requisito de Equilíbrio dinâmico [PR17]: Realiza com auxílio (peso indireto 0.5); Equilíbrio dinâmico facilita Locomoção específica [FA01]: Realiza com auxílio (peso indireto 0.25)." ;
-    tcc:pontuacao 0.2407 ;
-    tcc:prioridade "Baixa" ;
-    tcc:recomenda inst:trat_motor_grosso .
-
 inst:rel_FA01 a tcc:Facilitacao ;
-    rdfs:label "FA01: Equilíbrio dinâmico facilita Locomoção específica"@pt-br ;
+    rdfs:label "FA01: Equilíbrio dinâmico facilita Subir e descer escadas"@pt-br ;
     tcc:destino inst:hab_MO02 ;
     tcc:evidencia "Sequência etária" ;
-    tcc:fundamentacao "Equilíbrio dinâmico favorece subir e descer escadas alternando os pés e saltar em um pé, mas não é condição única." ;
+    tcc:fundamentacao "Equilíbrio dinâmico favorece subir e descer escadas alternando os pés (M-91, M-106), mas não é condição única." ;
     tcc:origem inst:hab_MO04 ;
     tcc:pesoIndireto 0.25 ;
     tcc:statusValidacao "Derivada do IPO – validar com as orientadoras" .
@@ -871,6 +1042,15 @@ inst:rel_FA07 a tcc:Facilitacao ;
     tcc:pesoIndireto 0.25 ;
     tcc:statusValidacao "Derivada do IPO – validar com as orientadoras" .
 
+inst:rel_FA08 a tcc:Facilitacao ;
+    rdfs:label "FA08: Equilíbrio dinâmico facilita Saltos"@pt-br ;
+    tcc:destino inst:hab_MO16 ;
+    tcc:evidencia "Sequência etária" ;
+    tcc:fundamentacao "Equilíbrio dinâmico favorece pular num pé só (M-108), mas não é condição única." ;
+    tcc:origem inst:hab_MO04 ;
+    tcc:pesoIndireto 0.25 ;
+    tcc:statusValidacao "Derivada do IPO – validar com as orientadoras" .
+
 inst:rel_PR03 a tcc:PreRequisito ;
     rdfs:label "PR03: Preensão é pré-requisito de Fio dental"@pt-br ;
     tcc:destino inst:hab_AC03 ;
@@ -926,10 +1106,10 @@ inst:rel_PR13 a tcc:PreRequisito ;
     tcc:statusValidacao "Derivada do IPO – validar com as orientadoras" .
 
 inst:rel_PR16 a tcc:PreRequisito ;
-    rdfs:label "PR16: Locomoção geral é pré-requisito de Locomoção específica"@pt-br ;
+    rdfs:label "PR16: Locomoção geral é pré-requisito de Subir e descer escadas"@pt-br ;
     tcc:destino inst:hab_MO02 ;
     tcc:evidencia "Sequência etária" ;
-    tcc:fundamentacao "Descer e subir escadas sem ajuda e saltar (M-68, M-91, M-99) pressupõem marcha independente (M-55)." ;
+    tcc:fundamentacao "Descer e subir escadas sem ajuda (M-68, M-91) pressupõe marcha independente (M-55)." ;
     tcc:origem inst:hab_MO01 ;
     tcc:pesoIndireto 0.5 ;
     tcc:statusValidacao "Derivada do IPO – validar com as orientadoras" .
@@ -940,6 +1120,15 @@ inst:rel_PR17 a tcc:PreRequisito ;
     tcc:evidencia "Sequência etária" ;
     tcc:fundamentacao "Equilíbrio em movimento (andar na ponta dos pés, M-85; andar na viga, M-98) pressupõe equilíbrio em pé (M-37)." ;
     tcc:origem inst:hab_MO03 ;
+    tcc:pesoIndireto 0.5 ;
+    tcc:statusValidacao "Derivada do IPO – validar com as orientadoras" .
+
+inst:rel_PR18 a tcc:PreRequisito ;
+    rdfs:label "PR18: Locomoção geral é pré-requisito de Saltos"@pt-br ;
+    tcc:destino inst:hab_MO16 ;
+    tcc:evidencia "Sequência etária" ;
+    tcc:fundamentacao "Pular para frente e num pé só em sequência (M-99, M-108) pressupõe marcha independente (M-55)." ;
+    tcc:origem inst:hab_MO01 ;
     tcc:pesoIndireto 0.5 ;
     tcc:statusValidacao "Derivada do IPO – validar com as orientadoras" .
 
@@ -1338,13 +1527,6 @@ inst:aval_P005_MO01 a tcc:AvaliacaoHabilidade ;
     tcc:nivel "Alto" ;
     tcc:pertenceA inst:pessoa_P005 .
 
-inst:aval_P005_MO04 a tcc:AvaliacaoHabilidade ;
-    rdfs:label "Avaliação P005/MO04: Moderado"@pt-br ;
-    tcc:avalia inst:hab_MO04 ;
-    tcc:dataAvaliacao "2026-09-19"^^xsd:date ;
-    tcc:nivel "Moderado" ;
-    tcc:pertenceA inst:pessoa_P005 .
-
 inst:con_integrado a tcc:ConhecimentoComposto ;
     rdfs:label "Indica Intervenção integrada autocuidado + motor quando ≥ 2 conhecimentos requeridos atingem 30% (R5)"@pt-br ;
     tcc:limiarIndicacao 0.3 ;
@@ -1434,6 +1616,11 @@ inst:rel_PR15 a tcc:PreRequisito ;
     tcc:origem inst:hab_MO03 ;
     tcc:pesoIndireto 0.5 ;
     tcc:statusValidacao "Derivada do IPO – validar com as orientadoras" .
+
+inst:trat_motor_grosso a tcc:Tratamento ;
+    rdfs:label "Treino de habilidades motoras grossas"@pt-br ;
+    tcc:descricao "Intervenção voltada à locomoção, escadas, saltos, brinquedos de parque, triciclo e bicicleta, equilíbrio e atividades com bola." ;
+    tcc:nome "Treino de habilidades motoras grossas" .
 
 tcc:Alimentacao a gufo:SubKind,
         owl:Class ;
@@ -1701,7 +1888,12 @@ inst:con_motor_grosso a tcc:ConhecimentoSimples ;
         inst:hab_MO02,
         inst:hab_MO03,
         inst:hab_MO04,
-        inst:hab_MO05 .
+        inst:hab_MO05,
+        inst:hab_MO16,
+        inst:hab_MO17,
+        inst:hab_MO18,
+        inst:hab_MO19,
+        inst:hab_MO20 .
 
 inst:rel_CO02 a tcc:Composicao ;
     rdfs:label "CO02: Vestuário é parte de Tarefas de banheiro"@pt-br ;
@@ -1720,11 +1912,6 @@ inst:rel_PR01 a tcc:PreRequisito ;
     tcc:origem inst:hab_MO06 ;
     tcc:pesoIndireto 0.5 ;
     tcc:statusValidacao "Derivada do IPO – validar com as orientadoras" .
-
-inst:trat_motor_grosso a tcc:Tratamento ;
-    rdfs:label "Treino de habilidades motoras grossas"@pt-br ;
-    tcc:descricao "Intervenção voltada à locomoção, equilíbrio e atividades com bola." ;
-    tcc:nome "Treino de habilidades motoras grossas" .
 
 tcc:Correr a gufo:SubKind,
         owl:Class ;
@@ -1777,6 +1964,13 @@ inst:aval_P005_AC09 a tcc:AvaliacaoHabilidade ;
     tcc:nivel "Baixo" ;
     tcc:pertenceA inst:pessoa_P005 .
 
+inst:aval_P005_MO03 a tcc:AvaliacaoHabilidade ;
+    rdfs:label "Avaliação P005/MO03: Moderado"@pt-br ;
+    tcc:avalia inst:hab_MO03 ;
+    tcc:dataAvaliacao "2026-09-19"^^xsd:date ;
+    tcc:nivel "Moderado" ;
+    tcc:pertenceA inst:pessoa_P005 .
+
 inst:aval_P005_MO15 a tcc:AvaliacaoHabilidade ;
     rdfs:label "Avaliação P005/MO15: Moderado"@pt-br ;
     tcc:avalia inst:hab_MO15 ;
@@ -1813,13 +2007,6 @@ tcc:SubirEscadas a gufo:SubKind,
     owl:disjointWith tcc:Engatinhar,
         tcc:Rolar,
         tcc:Sentar .
-
-inst:aval_P005_MO03 a tcc:AvaliacaoHabilidade ;
-    rdfs:label "Avaliação P005/MO03: Moderado"@pt-br ;
-    tcc:avalia inst:hab_MO03 ;
-    tcc:dataAvaliacao "2026-09-19"^^xsd:date ;
-    tcc:nivel "Moderado" ;
-    tcc:pertenceA inst:pessoa_P005 .
 
 inst:aval_P005_MO06 a tcc:AvaliacaoHabilidade ;
     rdfs:label "Avaliação P005/MO06: Baixo"@pt-br ;
@@ -1947,18 +2134,58 @@ inst:hab_AC07 a tcc:HigieneMaos,
 
 inst:hab_MO05 a tcc:HabilidadeMotora,
         owl:NamedIndividual ;
-    rdfs:label "MO05 – Arremessar, receber, rolar e chutar bolas"@pt-br ;
+    rdfs:label "MO05 – Arremessar e rolar bola"@pt-br ;
     tcc:idadeInicialIPO 1 ;
+    tcc:itemIPO "M-48 (1-2)",
+        "M-69 (2-3)" ;
+    tcc:nome "Arremessar e rolar bola" .
+
+inst:hab_MO17 a tcc:HabilidadeMotora,
+        owl:NamedIndividual ;
+    rdfs:label "MO17 – Brinquedos de parque"@pt-br ;
+    tcc:idadeInicialIPO 1 ;
+    tcc:itemIPO "M-115 (5-6)",
+        "M-118 (5-6)",
+        "M-133 (5-6)",
+        "M-140 (5-6)",
+        "M-60 (1-2)",
+        "M-88 (3-4)",
+        "M-89 (3-4)" ;
+    tcc:nome "Brinquedos de parque" ;
+    rdfs:comment "Cavalinho de balanço, balanço, escorregador, escada de mão e barra"@pt-br .
+
+inst:hab_MO18 a tcc:HabilidadeMotora,
+        owl:NamedIndividual ;
+    rdfs:label "MO18 – Triciclo, bicicleta e patinete"@pt-br ;
+    tcc:idadeInicialIPO 3 ;
+    tcc:itemIPO "M-107 (4-5)",
+        "M-131 (5-6)",
+        "M-132 (5-6)",
+        "M-135 (5-6)",
+        "M-87 (3-4)" ;
+    tcc:nome "Triciclo, bicicleta e patinete" ;
+    rdfs:comment "Pedalar, fazer curvas, patins ou skate, bicicleta e patinete"@pt-br .
+
+inst:hab_MO19 a tcc:HabilidadeMotora,
+        owl:NamedIndividual ;
+    rdfs:label "MO19 – Receber e quicar bola"@pt-br ;
+    tcc:idadeInicialIPO 3 ;
     tcc:itemIPO "M-102 (4-5)",
         "M-120 (5-6)",
         "M-127 (5-6)",
-        "M-129 (5-6)",
-        "M-48 (1-2)",
-        "M-69 (2-3)",
-        "M-76 (2-3)",
-        "M-84 (3-4)",
         "M-93 (3-4)" ;
-    tcc:nome "Arremessar, receber, rolar e chutar bolas" .
+    tcc:nome "Receber e quicar bola" ;
+    rdfs:comment "Pegar com as duas mãos e com uma mão; quicar parado e andando"@pt-br .
+
+inst:hab_MO20 a tcc:HabilidadeMotora,
+        owl:NamedIndividual ;
+    rdfs:label "MO20 – Chutar e rebater bola"@pt-br ;
+    tcc:idadeInicialIPO 2 ;
+    tcc:itemIPO "M-129 (5-6)",
+        "M-76 (2-3)",
+        "M-84 (3-4)" ;
+    tcc:nome "Chutar e rebater bola" ;
+    rdfs:comment "Chutar bola parada e em movimento; rebater com bastão"@pt-br .
 
 tcc:Engatinhar a gufo:SubKind,
         owl:Class ;
@@ -2091,31 +2318,16 @@ inst:hab_AC10 a tcc:UsoBanheiro,
 
 inst:hab_MO02 a tcc:SubirEscadas,
         owl:NamedIndividual ;
-    rdfs:label "MO02 – Locomoção específica"@pt-br ;
+    rdfs:label "MO02 – Subir e descer escadas"@pt-br ;
     tcc:idadeInicialIPO 1 ;
     tcc:itemIPO "M-106 (4-5)",
-        "M-108 (4-5)",
-        "M-118 (5-6)",
         "M-46 (1-2)",
         "M-56 (1-2)",
         "M-61 (1-2)",
-        "M-66 (2-3)",
         "M-68 (2-3)",
-        "M-83 (3-4)",
-        "M-89 (3-4)",
-        "M-91 (3-4)",
-        "M-99 (4-5)" ;
-    tcc:nome "Locomoção específica" ;
-    rdfs:comment "Escadas, saltos e escorregador"@pt-br .
-
-inst:hab_MO04 a tcc:HabilidadeMotora,
-        owl:NamedIndividual ;
-    rdfs:label "MO04 – Equilíbrio dinâmico"@pt-br ;
-    tcc:idadeInicialIPO 3 ;
-    tcc:itemIPO "M-113 (5-6)",
-        "M-85 (3-4)",
-        "M-98 (4-5)" ;
-    tcc:nome "Equilíbrio dinâmico" .
+        "M-91 (3-4)" ;
+    tcc:nome "Subir e descer escadas" ;
+    rdfs:comment "Engatinhando, sentado, com ajuda e alternando os pés"@pt-br .
 
 inst:hab_MO07 a tcc:HabilidadeMotora,
         owl:NamedIndividual ;
@@ -2155,6 +2367,22 @@ inst:hab_MO15 a tcc:HabilidadeMotora,
         "M-65 (2-3)",
         "M-75 (2-3)" ;
     tcc:nome "Manipulação de fechos, trincos e maçanetas" .
+
+inst:hab_MO16 a tcc:HabilidadeMotora,
+        owl:NamedIndividual ;
+    rdfs:label "MO16 – Saltos"@pt-br ;
+    tcc:idadeInicialIPO 2 ;
+    tcc:itemIPO "M-100 (4-5)",
+        "M-101 (4-5)",
+        "M-108 (4-5)",
+        "M-128 (5-6)",
+        "M-136 (5-6)",
+        "M-138 (5-6)",
+        "M-66 (2-3)",
+        "M-83 (3-4)",
+        "M-99 (4-5)" ;
+    tcc:nome "Saltos" ;
+    rdfs:comment "Pular no lugar, de uma altura, para frente, para trás, num pé só e corda"@pt-br .
 
 tcc:Calcados a gufo:SubKind,
         owl:Class ;
@@ -2209,18 +2437,6 @@ inst:hab_AC09 a tcc:Calcados,
     tcc:nome "Manuseio de ajustes" ;
     rdfs:comment "Botões, zíper, colchetes, fivelas e laços"@pt-br .
 
-inst:hab_MO01 a tcc:Caminhar,
-        owl:NamedIndividual ;
-    rdfs:label "MO01 – Locomoção geral"@pt-br ;
-    tcc:idadeInicialIPO 0 ;
-    tcc:itemIPO "M-44 (0-1)",
-        "M-45 (0-1)",
-        "M-55 (1-2)",
-        "M-67 (2-3)",
-        "M-86 (3-4)",
-        "M-97 (4-5)" ;
-    tcc:nome "Locomoção geral" .
-
 inst:hab_MO03 a tcc:HabilidadeMotora,
         owl:NamedIndividual ;
     rdfs:label "MO03 – Equilíbrio estático"@pt-br ;
@@ -2229,6 +2445,15 @@ inst:hab_MO03 a tcc:HabilidadeMotora,
         "M-37 (0-1)",
         "M-96 (4-5)" ;
     tcc:nome "Equilíbrio estático" .
+
+inst:hab_MO04 a tcc:HabilidadeMotora,
+        owl:NamedIndividual ;
+    rdfs:label "MO04 – Equilíbrio dinâmico"@pt-br ;
+    tcc:idadeInicialIPO 3 ;
+    tcc:itemIPO "M-113 (5-6)",
+        "M-85 (3-4)",
+        "M-98 (4-5)" ;
+    tcc:nome "Equilíbrio dinâmico" .
 
 inst:hab_MO11 a tcc:HabilidadeMotora,
         owl:NamedIndividual ;
@@ -2245,13 +2470,6 @@ inst:hab_MO12 a tcc:HabilidadeMotora,
         "M-54 (1-2)",
         "M-78 (2-3)" ;
     tcc:nome "Preensão e controle de lápis" .
-
-tcc:Facilitacao a gufo:SubKind,
-        owl:Class ;
-    rdfs:label "Facilitation"@en,
-        "Facilitação"@pt-br ;
-    tcc:extensaoProposta true ;
-    rdfs:subClassOf tcc:RelacaoHabilidade .
 
 tcc:HabilidadeAutocuidado a gufo:SubKind,
         owl:Class ;
@@ -2271,6 +2489,25 @@ tcc:UsoBanheiro a gufo:SubKind,
     rdfs:label "Toileting"@en,
         "Uso do Banheiro"@pt-br ;
     rdfs:subClassOf tcc:HabilidadeAutocuidado .
+
+inst:hab_MO01 a tcc:Caminhar,
+        owl:NamedIndividual ;
+    rdfs:label "MO01 – Locomoção geral"@pt-br ;
+    tcc:idadeInicialIPO 0 ;
+    tcc:itemIPO "M-44 (0-1)",
+        "M-45 (0-1)",
+        "M-55 (1-2)",
+        "M-67 (2-3)",
+        "M-86 (3-4)",
+        "M-97 (4-5)" ;
+    tcc:nome "Locomoção geral" .
+
+tcc:Facilitacao a gufo:SubKind,
+        owl:Class ;
+    rdfs:label "Facilitation"@en,
+        "Facilitação"@pt-br ;
+    tcc:extensaoProposta true ;
+    rdfs:subClassOf tcc:RelacaoHabilidade .
 
 tcc:Recomendacao a gufo:Kind,
         owl:Class ;

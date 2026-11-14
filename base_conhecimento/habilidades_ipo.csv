@@ -10,10 +10,15 @@ AC08;Vestuário;autocuidado;A-13 (0-1), A-18 (1-2), A-19 (1-2), A-20 (1-2), A-22
 AC09;Manuseio de ajustes;autocuidado;A-24 (1-2), A-48 (2-3), A-59 (3-4), A-65 (3-4), A-66 (3-4), A-70 (4-5), A-71 (4-5), A-73 (4-5), A-80 (4-5), A-89 (4-5), A-90 (4-5), A-105 (5-6);Botões, zíper, colchetes, fivelas e laços
 AC10;Tarefas de banheiro;autocuidado;A-17 (1-2), A-25 (1-2), A-32 (2-3), A-34 (2-3), A-38 (2-3), A-41 (2-3), A-56 (3-4), A-76 (4-5), A-85 (4-5), A-101 (5-6);
 MO01;Locomoção geral;motor;M-44 (0-1), M-45 (0-1), M-55 (1-2), M-67 (2-3), M-86 (3-4), M-97 (4-5);
-MO02;Locomoção específica;motor;M-46 (1-2), M-56 (1-2), M-61 (1-2), M-66 (2-3), M-68 (2-3), M-83 (3-4), M-89 (3-4), M-91 (3-4), M-99 (4-5), M-106 (4-5), M-108 (4-5), M-118 (5-6);Escadas, saltos e escorregador
+MO02;Subir e descer escadas;motor;M-46 (1-2), M-56 (1-2), M-61 (1-2), M-68 (2-3), M-91 (3-4), M-106 (4-5);Engatinhando, sentado, com ajuda e alternando os pés
+MO16;Saltos;motor;M-66 (2-3), M-83 (3-4), M-99 (4-5), M-100 (4-5), M-101 (4-5), M-108 (4-5), M-128 (5-6), M-136 (5-6), M-138 (5-6);Pular no lugar, de uma altura, para frente, para trás, num pé só e corda
+MO17;Brinquedos de parque;motor;M-60 (1-2), M-88 (3-4), M-89 (3-4), M-115 (5-6), M-118 (5-6), M-133 (5-6), M-140 (5-6);Cavalinho de balanço, balanço, escorregador, escada de mão e barra
+MO18;Triciclo, bicicleta e patinete;motor;M-87 (3-4), M-107 (4-5), M-131 (5-6), M-132 (5-6), M-135 (5-6);Pedalar, fazer curvas, patins ou skate, bicicleta e patinete
 MO03;Equilíbrio estático;motor;M-37 (0-1), M-96 (4-5), M-139 (5-6);
 MO04;Equilíbrio dinâmico;motor;M-85 (3-4), M-98 (4-5), M-113 (5-6);
-MO05;Arremessar, receber, rolar e chutar bolas;motor;M-48 (1-2), M-69 (2-3), M-76 (2-3), M-84 (3-4), M-93 (3-4), M-102 (4-5), M-120 (5-6), M-127 (5-6), M-129 (5-6);
+MO05;Arremessar e rolar bola;motor;M-48 (1-2), M-69 (2-3);
+MO19;Receber e quicar bola;motor;M-93 (3-4), M-102 (4-5), M-120 (5-6), M-127 (5-6);"Pegar com as duas mãos e com uma mão; quicar parado e andando"
+MO20;Chutar e rebater bola;motor;M-76 (2-3), M-84 (3-4), M-129 (5-6);"Chutar bola parada e em movimento; rebater com bastão"
 MO06;Preensão;motor;M-02 (0-1), M-28 (0-1), M-29 (0-1), M-32 (0-1);M-32 = preensão de pinça
 MO07;Encaixe de pinos e argolas;motor;M-50 (1-2), M-51 (1-2), M-52 (1-2), M-80 (2-3);
 MO08;Empilhar peças;motor;M-53 (1-2), M-70 (2-3);

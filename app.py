@@ -6,7 +6,7 @@ import io
 from pathlib import Path
 from collections import defaultdict
 
-st.set_page_config(page_title="Trilha - Recomendação explicável de intervenções", layout="wide")
+st.set_page_config(page_title="Trilha", layout="wide")
 
 # Dados e regras estão em motor_regras.py (lê base_conhecimento/*.csv).
 # O mesmo módulo é usado pelo gerador do grafo de conhecimento.
@@ -48,6 +48,14 @@ VIDEO_TUTORIAL_URL = ""
 VIDEO_TUTORIAL_ARQUIVO = Path(__file__).resolve().parent / "midia" / "tutorial.mp4"
 
 
+QUESTION_NUMBER = {skill: i + 1 for i, skill in enumerate(SKILLS)}
+
+
+def questao(skill):
+    """Rótulo da habilidade com o número da pergunta no formulário."""
+    return f"Q{QUESTION_NUMBER[skill]} {skill}"
+
+
 def show_inconsistencies(answers):
     """R7: mostra as inconsistências agrupadas pela habilidade de origem."""
     inconsistencies = detect_inconsistencies(answers)
@@ -63,9 +71,9 @@ def show_inconsistencies(answers):
 
     for (severity, origem, status, tipo), items in sorted(
             groups.items(), key=lambda g: (g[0][0] != "Alta", g[0][1])):
-        destinos = ", ".join(i["destino"] for i in items)
+        destinos = ", ".join(questao(i["destino"]) for i in items)
         relacao = "pré-requisito" if tipo == "PreRequisito" else "parte"
-        texto = (f"{origem} está como \"{status}\", mas é {relacao} de "
+        texto = (f"{questao(origem)} está como \"{status}\", mas é {relacao} de "
                  f"{destinos}, marcada(s) como \"Independente\".")
         alerta = st.error if severity == "Alta" else st.warning
         alerta(f"Inconsistência {severity.lower()}: {texto}")
@@ -224,7 +232,7 @@ def apply_form_preset(value, domain=None):
     st.session_state["active_tab"] = tab_labels[0]
 
 
-st.title("Trilha: recomendação explicável de intervenções")
+st.title("Trilha - Análise de inconsistência em relatórios e recomendação de intervenções baseado em grafo de conhecimento")
 st.caption(
     "Protótipo do TCC2. A partir da classificação das habilidades do paciente, "
     "um conjunto de regras percorre o grafo de habilidades e ordena os "
@@ -333,8 +341,8 @@ if active_tab_index == 0:
     with st.expander("Como usar a plataforma", expanded=True):
         st.markdown(
             """
-O Trilha sugere intervenções a partir do desempenho do paciente em 25
-habilidades de autocuidado e motoras. O uso segue as abas no topo da página:
+O Trilha sugere intervenções a partir do desempenho do paciente em 30
+habilidades: 10 de autocuidado, 10 motoras grossas e 10 motoras finas. O uso segue as abas no topo da página:
 
 1. **Formulário.** Para cada habilidade, marque o desempenho registrado no
    prontuário: *Independente*, *Realiza com auxílio* ou *Não realiza*. Se não
@@ -404,14 +412,16 @@ profissional.
             "Eles foram agrupados em **habilidades específicas**, que é o "
             "nível usado no formulário. Escovação, por exemplo, reúne os itens "
             "A-36, A-63 e A-84; Uso de tesoura reúne seis itens motores, de "
-            "M-82 a M-122. São 10 habilidades de autocuidado e 15 motoras, 25 "
-            "no total. A lista de itens de cada habilidade está na aba "
+            "M-82 a M-122. São 10 habilidades de autocuidado e 20 motoras (10 "
+            "grossas e 10 finas), 30 no total. A lista de itens de cada habilidade está na aba "
             "Explicação."
         )
         st.code(
             "IPO (5 áreas, 0 a 6 anos)\n"
             "  └─ Autocuidados ............ 10 habilidades específicas\n"
-            "  └─ Desenvolvimento motor ... 15 habilidades específicas\n"
+            "  └─ Desenvolvimento motor ... 20 habilidades específicas\n"
+            "       ├─ motor grosso ....... 10\n"
+            "       └─ motor fino ......... 10\n"
             "  └─ Socialização, linguagem, cognição (fora do escopo)",
             language="text",
         )
@@ -423,6 +433,16 @@ profissional.
     )
 
     answers = {}
+
+    # Inconsistências (R7) calculadas a partir das respostas já marcadas, para
+    # avisar o profissional antes de processar.
+    respondidas = {k: v for k, v in st.session_state["form_answers"].items()
+                   if v is not None}
+    form_inconsistencies = detect_inconsistencies(respondidas)
+    inconsistencies_by_skill = defaultdict(list)
+    for item in form_inconsistencies:
+        inconsistencies_by_skill[item["origem"]].append(item)
+        inconsistencies_by_skill[item["destino"]].append(item)
 
     col1, col2 = st.columns(2)
 
@@ -437,7 +457,7 @@ profissional.
         )
         with container:
             answers[skill] = st.radio(
-                f"{skill} ({domain})",
+                f"{i + 1}. {skill} ({domain})",
                 list(STATUS_WEIGHT.keys()),
                 index=answer_index,
                 horizontal=False,
@@ -445,6 +465,35 @@ profissional.
                 on_change=save_form_answer,
                 args=(skill, widget_key),
             )
+            for item in inconsistencies_by_skill.get(skill, []):
+                outra = item["destino"] if skill == item["origem"] else item["origem"]
+                cor = "red" if item["severity"] == "Alta" else "orange"
+                st.caption(
+                    f":{cor}[⚠ Inconsistência {item['severity'].lower()} com a "
+                    f"questão {QUESTION_NUMBER[outra]} ({outra})]"
+                )
+
+    if form_inconsistencies:
+        linhas = []
+        for item in form_inconsistencies:
+            rel = item["relation"]
+            papel = ("o pré-requisito" if rel["tipo"] == "PreRequisito"
+                     else "a parte")
+            linhas.append(
+                f"- **{questao(item['destino'])}** está como "
+                f"*{item['status_destino']}*, mas {papel} "
+                f"**{questao(item['origem'])}** está como "
+                f"*{item['status_origem']}* "
+                f"(inconsistência {item['severity'].lower()}, {rel['id']})."
+            )
+        st.warning(
+            f"**{len(form_inconsistencies)} inconsistência(s) nas respostas.** "
+            "Confira se as questões abaixo estão marcadas corretamente antes de "
+            "processar. Se estiverem, é possível seguir: os alertas não mudam a "
+            "recomendação.\n\n" + "\n".join(linhas)
+        )
+    elif respondidas:
+        st.success("Nenhuma inconsistência entre as respostas marcadas até agora.")
 
     if st.button("Processar classificação", type="primary"):
         st.session_state["answers"] = answers
@@ -454,9 +503,8 @@ profissional.
         n_inconsistencias = len(detect_inconsistencies(answers))
         if n_inconsistencias:
             st.warning(
-                f"Foram encontradas {n_inconsistencias} inconsistência(s) entre as "
-                "respostas. Elas estão detalhadas na aba Resultado; revise o "
-                "formulário se necessário."
+                f"Processado com {n_inconsistencias} inconsistência(s), listadas "
+                "acima e na aba Resultado."
             )
         st.button("Ir para o resultado", type="tertiary", on_click=show_results)
 
@@ -789,8 +837,40 @@ if active_tab_index == 4:
                     format_func=lambda v: f"{v} – {sus.ESCALA[v]}",
                     key=f"sus_q{i}",
                 ))
+
+            st.markdown("---")
+            st.markdown(
+                "#### Sobre o formulário de habilidades\n"
+                "Estas perguntas **não fazem parte da SUS** e não entram na "
+                "pontuação. Elas ajudam a avaliar se o formulário tem o "
+                f"tamanho e o nível de detalhe adequados ({len(SKILLS)} "
+                "perguntas hoje)."
+            )
+            quantidade = st.radio(
+                f"**A.** {sus.PERGUNTA_QUANTIDADE}",
+                list(sus.ESCALA_QUANTIDADE),
+                index=None,
+                horizontal=True,
+                format_func=lambda v: sus.ESCALA_QUANTIDADE[v],
+                key="form_quantidade",
+            )
+            cobertura = st.radio(
+                f"**B.** {sus.PERGUNTA_COBERTURA}",
+                opcoes,
+                index=None,
+                horizontal=True,
+                format_func=lambda v: f"{v} – {sus.ESCALA[v]}",
+                key="form_cobertura",
+            )
+            sugestao = st.text_area(
+                f"**C.** {sus.PERGUNTA_SUGESTAO} (opcional)",
+                placeholder="Ex.: dividir Vestuário em vestir parte de cima e "
+                            "parte de baixo; incluir ...",
+            )
+
+            st.markdown("---")
             comentario = st.text_area(
-                "Comentários ou sugestões (opcional, não entra na pontuação)"
+                "Comentários ou sugestões gerais (opcional, não entra na pontuação)"
             )
             enviado = st.form_submit_button("Enviar avaliação", type="primary")
 
@@ -801,11 +881,16 @@ if active_tab_index == 4:
                          + ", ".join(faltando) + ".")
             elif perfil is None:
                 st.error("Selecione o seu perfil.")
+            elif quantidade is None or cobertura is None:
+                st.error("Responda as perguntas A e B sobre o formulário.")
             else:
-                registro = sus.salvar_resposta(participante, perfil,
-                                               respostas_sus, comentario)
-                for i in range(1, 11):
-                    st.session_state.pop(f"sus_q{i}", None)
+                registro = sus.salvar_resposta(
+                    participante, perfil, respostas_sus, comentario,
+                    quantidade=quantidade, cobertura=cobertura, sugestao=sugestao,
+                )
+                for chave in ([f"sus_q{i}" for i in range(1, 11)]
+                              + ["form_quantidade", "form_cobertura"]):
+                    st.session_state.pop(chave, None)
                 st.session_state["sus_enviado"] = registro
                 st.session_state["sus_email"] = enviar_avaliacao_por_email(registro)
                 st.rerun()
@@ -846,6 +931,35 @@ if active_tab_index == 4:
                 {"Pontuação SUS": [l["pontuacao_sus"] for l in linhas]},
                 y_label="SUS (0–100)",
             )
+            st.markdown("---")
+            st.markdown("**Avaliação do formulário de habilidades** (fora da SUS)")
+            rf = sus.resumo_formulario(linhas)
+            if not rf["n_quantidade"] and not rf["n_cobertura"]:
+                st.info("Nenhuma resposta sobre o formulário ainda.")
+            else:
+                f1, f2, f3 = st.columns(3)
+                adequada = rf["distribuicao_quantidade"]["Adequada"]
+                f1.metric("Acham a quantidade adequada",
+                          f"{adequada} de {rf['n_quantidade']}")
+                if rf["media_cobertura"] is not None:
+                    f2.metric("Cobertura (média de 1 a 5)",
+                              f"{rf['media_cobertura']:.2f}")
+                    f3.metric("Concordam que cobre bem (4 ou 5)",
+                              f"{rf['concordam_cobertura']} de {rf['n_cobertura']}")
+                g1, g2 = st.columns(2)
+                with g1:
+                    st.caption(f"A. {sus.PERGUNTA_QUANTIDADE}")
+                    st.table([{"Resposta": k, "Avaliações": v}
+                              for k, v in rf["distribuicao_quantidade"].items()])
+                with g2:
+                    st.caption(f"B. {sus.PERGUNTA_COBERTURA}")
+                    st.table([{"Resposta": k, "Avaliações": v}
+                              for k, v in rf["distribuicao_cobertura"].items()])
+                if rf["sugestoes"]:
+                    st.caption(f"C. {sus.PERGUNTA_SUGESTAO}")
+                    st.markdown("\n".join(f"- *{perfil}:* {texto}"
+                                          for perfil, texto in rf["sugestoes"]))
+            st.markdown("---")
             st.download_button(
                 "Baixar respostas (CSV)",
                 data=sus.exportar_csv(linhas),

@@ -71,9 +71,26 @@ FAIXAS_ADJETIVO = [
     (100.0, "Melhor imaginável"),
 ]
 
+# Perguntas complementares sobre o formulário (NÃO fazem parte da SUS e não
+# entram na pontuação).
+ESCALA_QUANTIDADE = {
+    1: "Muito poucas",
+    2: "Poucas",
+    3: "Adequada",
+    4: "Muitas",
+    5: "Excessivas",
+}
+PERGUNTA_QUANTIDADE = "O que você achou da quantidade de perguntas do formulário?"
+PERGUNTA_COBERTURA = ("As habilidades do formulário cobrem de forma satisfatória "
+                      "o desempenho do paciente em autocuidado e motricidade.")
+PERGUNTA_SUGESTAO = ("Alguma habilidade está faltando, deveria ser dividida em "
+                     "partes menores ou poderia ser agrupada com outra?")
+
 CAMPOS = (["data_hora", "participante", "perfil"]
           + [f"q{i}" for i in range(1, 11)]
-          + ["pontuacao_sus", "comentario"])
+          + ["pontuacao_sus", "comentario",
+             "quantidade_perguntas", "cobertura_habilidades",
+             "sugestao_habilidades"])
 
 
 def calcular_sus(respostas: list[int]) -> float:
@@ -104,8 +121,26 @@ def aceitabilidade(pontuacao: float) -> str:
     return "Aceitável"
 
 
+def _migrar_cabecalho() -> None:
+    """Reescreve o CSV com as colunas atuais, se ele tiver sido criado com
+    uma versão anterior (as colunas novas ficam em branco nas linhas antigas)."""
+    if not ARQUIVO_RESPOSTAS.exists():
+        return
+    with open(ARQUIVO_RESPOSTAS, encoding="utf-8-sig", newline="") as f:
+        leitor = csv.DictReader(f, delimiter=";")
+        if leitor.fieldnames == CAMPOS:
+            return
+        linhas = list(leitor)
+    with open(ARQUIVO_RESPOSTAS, "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=CAMPOS, delimiter=";",
+                                restval="", extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(linhas)
+
+
 def salvar_resposta(participante: str, perfil: str, respostas: list[int],
-                    comentario: str = "") -> dict:
+                    comentario: str = "", quantidade: int | None = None,
+                    cobertura: int | None = None, sugestao: str = "") -> dict:
     registro = {
         "data_hora": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "participante": participante.strip(),
@@ -113,8 +148,12 @@ def salvar_resposta(participante: str, perfil: str, respostas: list[int],
         **{f"q{i}": r for i, r in enumerate(respostas, start=1)},
         "pontuacao_sus": calcular_sus(respostas),
         "comentario": comentario.strip().replace("\n", " "),
+        "quantidade_perguntas": quantidade if quantidade is not None else "",
+        "cobertura_habilidades": cobertura if cobertura is not None else "",
+        "sugestao_habilidades": sugestao.strip().replace("\n", " "),
     }
     ARQUIVO_RESPOSTAS.parent.mkdir(parents=True, exist_ok=True)
+    _migrar_cabecalho()
     novo = not ARQUIVO_RESPOSTAS.exists()
     with open(ARQUIVO_RESPOSTAS, "a", encoding="utf-8-sig", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=CAMPOS, delimiter=";")
@@ -133,7 +172,32 @@ def carregar_respostas() -> list[dict]:
         for i in range(1, 11):
             linha[f"q{i}"] = int(linha[f"q{i}"])
         linha["pontuacao_sus"] = float(linha["pontuacao_sus"])
+        for campo in ("quantidade_perguntas", "cobertura_habilidades"):
+            valor = (linha.get(campo) or "").strip()
+            linha[campo] = int(valor) if valor.isdigit() else None
+        linha.setdefault("sugestao_habilidades", "")
+        linha["sugestao_habilidades"] = linha["sugestao_habilidades"] or ""
     return linhas
+
+
+def resumo_formulario(linhas: list[dict]) -> dict:
+    """Resumo das perguntas complementares sobre o formulário."""
+    quantidades = [l["quantidade_perguntas"] for l in linhas
+                   if l.get("quantidade_perguntas")]
+    coberturas = [l["cobertura_habilidades"] for l in linhas
+                  if l.get("cobertura_habilidades")]
+    return {
+        "n_quantidade": len(quantidades),
+        "distribuicao_quantidade": {rotulo: quantidades.count(v)
+                                    for v, rotulo in ESCALA_QUANTIDADE.items()},
+        "n_cobertura": len(coberturas),
+        "media_cobertura": statistics.mean(coberturas) if coberturas else None,
+        "concordam_cobertura": sum(1 for c in coberturas if c >= 4),
+        "distribuicao_cobertura": {f"{v} – {rotulo}": coberturas.count(v)
+                                   for v, rotulo in ESCALA.items()},
+        "sugestoes": [(l["perfil"], l["sugestao_habilidades"]) for l in linhas
+                      if l.get("sugestao_habilidades")],
+    }
 
 
 def exportar_csv(linhas: list[dict]) -> bytes:
@@ -211,6 +275,18 @@ def montar_email(registro: dict, config: dict, anexo_csv: bytes | None = None):
         r = registro[f"q{i}"]
         linhas.append(f"  {i:>2}. [{r}] {item}")
     linhas += ["", f"Comentário: {registro['comentario'] or '(nenhum)'}"]
+    quantidade = registro.get("quantidade_perguntas")
+    cobertura = registro.get("cobertura_habilidades")
+    linhas += [
+        "",
+        "Sobre o formulário (fora da SUS):",
+        f"  Quantidade de perguntas: "
+        f"{ESCALA_QUANTIDADE.get(quantidade, '(sem resposta)')}",
+        f"  Cobertura das habilidades: "
+        + (f"{cobertura} – {ESCALA[cobertura]}" if cobertura in ESCALA
+           else "(sem resposta)"),
+        f"  Sugestões: {registro.get('sugestao_habilidades') or '(nenhuma)'}",
+    ]
     if anexo_csv is not None:
         linhas += ["", "Em anexo: todas as avaliações registradas até agora."]
     msg.set_content("\n".join(linhas))
