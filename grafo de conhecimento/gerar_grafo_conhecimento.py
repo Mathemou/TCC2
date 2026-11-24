@@ -1,5 +1,5 @@
 """
-Gera o GRAFO DE CONHECIMENTO INSTANCIADO do protótipo Trilha (TCC2).
+Gera o GRAFO DE CONHECIMENTO INSTANCIADO do protótipo TEAjuda (TCC2).
 
     Ontologia (TBox)  ->  diagrama uml/grafo.png / grafo.tonto (OntoUML),
                           com as extensões de grafo.corrigido.tonto

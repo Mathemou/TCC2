@@ -1,5 +1,5 @@
 """
-Motor de regras do protótipo Trilha.
+Motor de regras do protótipo TEAjuda.
 
 Módulo único com os DADOS (habilidades, tratamentos, relações entre
 habilidades) e as REGRAS. É usado pela interface (app.py) e pelo gerador do grafo de
@@ -38,6 +38,8 @@ Operacionalizado (IPO) em base_conhecimento/habilidades_ipo.csv. Os dois arquivo
 podem ser editados (Excel, separador ";") sem alterar o código.
 
 Os limiares são valores de partida e devem ser validados com a equipe clínica.
+Eles podem ser passados como parâmetros para calculate_recommendations(); quando
+omitidos, valem os valores padrão abaixo (é o que o gerador do grafo usa).
 """
 
 from __future__ import annotations
@@ -258,7 +260,7 @@ def validate_knowledge_base():
 # ---------------------------------------------------------------------
 # Motor
 # ---------------------------------------------------------------------
-def _score_specific(treatment, answers):
+def _score_specific(treatment, answers, limiar_minimo=LIMIAR_MINIMO):
     """R1 + R2 + R3 para um tratamento específico."""
     skills = TREATMENTS[treatment]["skills"]
     raw = 0.0
@@ -306,25 +308,27 @@ def _score_specific(treatment, answers):
         "max": round(maximum, 2),
         "evaluated": evaluated,
         "total_skills": len(skills),
-        "indicated": score >= LIMIAR_MINIMO and raw > 0,          # R6
+        "indicated": score >= limiar_minimo and raw > 0,          # R6
         "explanations": explanations,
         "contributions": dict(contributions),
         "rule": "R1–R3",
     }
 
 
-def _score_integrated(treatment, specific_results):
+def _score_integrated(treatment, specific_results,
+                      limiar_integrada=LIMIAR_INTEGRADA,
+                      min_tratamentos=MIN_TRATAMENTOS_INTEGRADA):
     """R5: indicada quando >= N tratamentos específicos passam do limiar."""
     combines = TREATMENTS[treatment]["combines"]
     passing = [r for r in specific_results
-               if r["treatment"] in combines and r["score"] >= LIMIAR_INTEGRADA]
-    indicated = len(passing) >= MIN_TRATAMENTOS_INTEGRADA
+               if r["treatment"] in combines and r["score"] >= limiar_integrada]
+    indicated = len(passing) >= min_tratamentos
     score = min(r["score"] for r in passing) if indicated else 0.0
     contributions = defaultdict(float)
     explanations = []
     for r in passing:
         explanations.append(
-            f"{r['treatment']}: {r['score']:.0%} (≥ limiar {LIMIAR_INTEGRADA:.0%})"
+            f"{r['treatment']}: {r['score']:.0%} (≥ limiar {limiar_integrada:.0%})"
         )
         if indicated:
             for skill, pts in r["contributions"].items():
@@ -332,7 +336,7 @@ def _score_integrated(treatment, specific_results):
     if not indicated:
         explanations.append(
             f"Somente {len(passing)} tratamento(s) específico(s) atingiu(ram) "
-            f"{LIMIAR_INTEGRADA:.0%}; são necessários {MIN_TRATAMENTOS_INTEGRADA}."
+            f"{limiar_integrada:.0%}; são necessários {min_tratamentos}."
         )
     return {
         "treatment": treatment,
@@ -350,15 +354,27 @@ def _score_integrated(treatment, specific_results):
     }
 
 
-def calculate_recommendations(answers):
+def calculate_recommendations(answers, limiar_minimo=None, limiar_integrada=None,
+                              min_tratamentos_integrada=None):
     """
     Retorna todos os tratamentos ordenados:
       1. integrada, se indicada (R5);
       2. demais indicados, por pontuação normalizada (desempate: prioridade);
       3. não indicados, por pontuação.
+
+    Os limiares são opcionais (frações entre 0 e 1); se omitidos, valem
+    LIMIAR_MINIMO, LIMIAR_INTEGRADA e MIN_TRATAMENTOS_INTEGRADA.
     """
-    specific = [_score_specific(t, answers) for t in SPECIFIC_TREATMENTS]
-    integrated = [_score_integrated(t, specific)
+    if limiar_minimo is None:
+        limiar_minimo = LIMIAR_MINIMO
+    if limiar_integrada is None:
+        limiar_integrada = LIMIAR_INTEGRADA
+    if min_tratamentos_integrada is None:
+        min_tratamentos_integrada = MIN_TRATAMENTOS_INTEGRADA
+    specific = [_score_specific(t, answers, limiar_minimo)
+                for t in SPECIFIC_TREATMENTS]
+    integrated = [_score_integrated(t, specific, limiar_integrada,
+                                    min_tratamentos_integrada)
                   for t, d in TREATMENTS.items() if d["type"] == "integrado"]
     results = specific + integrated
 
@@ -374,9 +390,9 @@ def calculate_recommendations(answers):
     return results
 
 
-def calculate_skill_contributions(answers):
+def calculate_skill_contributions(answers, **limiares):
     return {r["treatment"]: r["contributions"]
-            for r in calculate_recommendations(answers)}
+            for r in calculate_recommendations(answers, **limiares)}
 
 
 LEVEL_ORDER = {"Não realiza": 0, "Realiza com auxílio": 1, "Independente": 2}
@@ -431,7 +447,10 @@ def classify_case(answers):
     return "Dificuldades distribuídas entre os dois domínios", scores
 
 
-RULES_TEXT = f"""R1 — dificuldade em uma habilidade pontua os tratamentos
+def rules_text(limiar_minimo=LIMIAR_MINIMO, limiar_integrada=LIMIAR_INTEGRADA,
+               min_tratamentos_integrada=MIN_TRATAMENTOS_INTEGRADA):
+    """Texto das regras com os limiares informados."""
+    return f"""R1 — dificuldade em uma habilidade pontua os tratamentos
      que trabalham essa habilidade (com auxílio = 1, não realiza = 2).
 
 R2 — dificuldade em uma habilidade relacionada a outra habilidade
@@ -443,13 +462,16 @@ R3 — pontuação normalizada = soma ÷ máximo possível do tratamento
 
 R4 — cada ponto é rastreável até uma resposta do formulário.
 
-R5 — a intervenção integrada é indicada quando ≥ {MIN_TRATAMENTOS_INTEGRADA} tratamentos
-     específicos atingem {LIMIAR_INTEGRADA:.0%}; sua pontuação é a menor delas
+R5 — a intervenção integrada é indicada quando ≥ {min_tratamentos_integrada} tratamentos
+     específicos atingem {limiar_integrada:.0%}; sua pontuação é a menor delas
      e ela é apresentada em 1º lugar.
 
-R6 — tratamentos abaixo de {LIMIAR_MINIMO:.0%} não são indicados; sem nenhum
+R6 — tratamentos abaixo de {limiar_minimo:.0%} não são indicados; sem nenhum
      indicado, o resultado é "sem indicação suficiente".
 
 R7 — inconsistências: habilidade "Independente" cujo pré-requisito
      (ou parte, na composição) "Não realiza" (Alta) ou "Realiza com
      auxílio" (Moderada). Só alerta; não altera a pontuação."""
+
+
+RULES_TEXT = rules_text()

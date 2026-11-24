@@ -256,12 +256,12 @@ def montar_email(registro: dict, config: dict, anexo_csv: bytes | None = None):
     nota = registro["pontuacao_sus"]
     nome = registro["participante"] or "anônimo"
     msg = EmailMessage()
-    msg["Subject"] = f"[Trilha] Nova avaliação SUS: {nota:.1f} ({nome})"
+    msg["Subject"] = f"[TEAjuda] Nova avaliação SUS: {nota:.1f} ({nome})"
     msg["From"] = config["remetente"]
     msg["To"] = config.get("destinatario", config["remetente"])
 
     linhas = [
-        "Nova avaliação SUS registrada no protótipo Trilha.",
+        "Nova avaliação SUS registrada no protótipo TEAjuda.",
         "",
         f"Data e hora: {registro['data_hora']}",
         f"Participante: {nome}",

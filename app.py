@@ -6,7 +6,7 @@ import io
 from pathlib import Path
 from collections import defaultdict
 
-st.set_page_config(page_title="Trilha", layout="wide")
+st.set_page_config(page_title="TEAjuda", layout="wide")
 
 # Dados e regras estão em motor_regras.py (lê base_conhecimento/*.csv).
 # O mesmo módulo é usado pelo gerador do grafo de conhecimento.
@@ -18,7 +18,7 @@ from motor_regras import (
     MIN_TRATAMENTOS_INTEGRADA,
     RELATION_TYPES,
     RELATIONS,
-    RULES_TEXT,
+    rules_text,
     SKILL_CATALOG,
     SKILL_IPO,
     SKILLS,
@@ -232,7 +232,102 @@ def apply_form_preset(value, domain=None):
     st.session_state["active_tab"] = tab_labels[0]
 
 
-st.title("Trilha - Análise de inconsistência em relatórios e recomendação de intervenções baseado em grafo de conhecimento")
+# ---------------------------------------------------------------------
+# Limiares de indicação (R5/R6), ajustáveis na aba Resultado.
+# Guardados em "param_*" para sobreviver à troca de abas; os widgets usam
+# chaves "w_*" (o Streamlit apaga o estado de widgets que não são exibidos).
+# ---------------------------------------------------------------------
+PARAM_DEFAULTS = {
+    "param_limiar_minimo": round(LIMIAR_MINIMO * 100),
+    "param_limiar_integrada": round(LIMIAR_INTEGRADA * 100),
+    "param_min_tratamentos": MIN_TRATAMENTOS_INTEGRADA,
+}
+N_TRATAMENTOS_INTEGRADA = max(
+    len(d.get("combines", [])) for d in TREATMENTS.values()
+)
+for _chave, _valor in PARAM_DEFAULTS.items():
+    st.session_state.setdefault(_chave, _valor)
+
+
+def current_params():
+    """Limiares em uso, no formato aceito por calculate_recommendations."""
+    return {
+        "limiar_minimo": st.session_state["param_limiar_minimo"] / 100,
+        "limiar_integrada": st.session_state["param_limiar_integrada"] / 100,
+        "min_tratamentos_integrada": st.session_state["param_min_tratamentos"],
+    }
+
+
+def params_are_default():
+    return all(st.session_state[k] == v for k, v in PARAM_DEFAULTS.items())
+
+
+def save_param(param_key, widget_key):
+    st.session_state[param_key] = st.session_state[widget_key]
+
+
+def reset_params():
+    for chave, valor in PARAM_DEFAULTS.items():
+        st.session_state[chave] = valor
+        st.session_state["w_" + chave.removeprefix("param_")] = valor
+
+
+def show_param_controls():
+    padrao = params_are_default()
+    titulo = ("Limiares de indicação (valores padrão)" if padrao
+              else "Limiares de indicação (alterados nesta sessão)")
+    with st.expander(titulo, expanded=not padrao):
+        st.markdown(
+            "Estes valores definem **a partir de qual pontuação** o sistema "
+            "indica um tratamento. Os padrões são valores iniciais, ainda em "
+            "validação com a equipe. Alterá-los muda o resultado só nesta "
+            "sessão; as respostas e a base de conhecimento não são alteradas.\n\n"
+            "- **Limiar mínimo de indicação (R6):** pontuação mínima que um "
+            "tratamento precisa atingir para ser indicado. Valores maiores "
+            "deixam o sistema mais exigente (indica menos); menores, mais "
+            "sensível.\n"
+            "- **Limiar da intervenção integrada (R5):** pontuação que cada "
+            "tratamento específico precisa atingir para contar a favor da "
+            "intervenção integrada.\n"
+            "- **Mínimo de tratamentos para a integrada (R5):** quantos "
+            "tratamentos específicos precisam atingir o limiar acima para "
+            "que a intervenção integrada seja indicada."
+        )
+        # sincroniza os widgets com os valores guardados
+        for chave in PARAM_DEFAULTS:
+            st.session_state["w_" + chave.removeprefix("param_")] = st.session_state[chave]
+        c1, c2, c3 = st.columns(3)
+        c1.slider(
+            "Limiar mínimo de indicação (%)", 0, 100, step=1,
+            key="w_limiar_minimo", on_change=save_param,
+            args=("param_limiar_minimo", "w_limiar_minimo"),
+            help=f"Padrão: {PARAM_DEFAULTS['param_limiar_minimo']}%",
+        )
+        c2.slider(
+            "Limiar da intervenção integrada (%)", 0, 100, step=1,
+            key="w_limiar_integrada", on_change=save_param,
+            args=("param_limiar_integrada", "w_limiar_integrada"),
+            help=f"Padrão: {PARAM_DEFAULTS['param_limiar_integrada']}%",
+        )
+        c3.slider(
+            "Mínimo de tratamentos para a integrada", 1,
+            N_TRATAMENTOS_INTEGRADA, step=1,
+            key="w_min_tratamentos", on_change=save_param,
+            args=("param_min_tratamentos", "w_min_tratamentos"),
+            help=f"Padrão: {PARAM_DEFAULTS['param_min_tratamentos']}",
+        )
+        if (st.session_state["param_limiar_integrada"]
+                < st.session_state["param_limiar_minimo"]):
+            st.warning(
+                "O limiar da intervenção integrada está abaixo do limiar "
+                "mínimo: a integrada pode ser indicada combinando tratamentos "
+                "que, sozinhos, não seriam indicados."
+            )
+        st.button("Restaurar valores padrão", on_click=reset_params,
+                  disabled=padrao)
+
+
+st.title("TEAjuda - Análise de inconsistência em relatórios e recomendação de intervenções baseado em grafo de conhecimento")
 st.caption(
     "Protótipo do TCC2. A partir da classificação das habilidades do paciente, "
     "um conjunto de regras percorre o grafo de habilidades e ordena os "
@@ -341,7 +436,7 @@ if active_tab_index == 0:
     with st.expander("Como usar a plataforma", expanded=True):
         st.markdown(
             """
-O Trilha sugere intervenções a partir do desempenho do paciente em 30
+O TEAjuda sugere intervenções a partir do desempenho do paciente em 30
 habilidades: 10 de autocuidado, 10 motoras grossas e 10 motoras finas. O uso segue as abas no topo da página:
 
 1. **Formulário.** Para cada habilidade, marque o desempenho registrado no
@@ -523,8 +618,10 @@ if active_tab_index == 1:
         st.warning("Preencha o formulário e clique em 'Processar classificação'.")
     else:
         answers = st.session_state["answers"]
+        params = current_params()
+        show_param_controls()
         case_class, domain_scores = classify_case(answers)
-        results = calculate_recommendations(answers)
+        results = calculate_recommendations(answers, **params)
 
         st.markdown("### Classificação do caso")
         st.write(case_class)
@@ -549,7 +646,7 @@ if active_tab_index == 1:
                 if result["indicated"]:
                     return (f"Pontuação: {result['score']:.0%} "
                             f"(R5: {len(result['combined'])} tratamentos com "
-                            f"{LIMIAR_INTEGRADA:.0%} ou mais)")
+                            f"{params['limiar_integrada']:.0%} ou mais)")
                 return "Não indicada pela regra R5"
             return (f"Pontuação: {result['score']:.0%} "
                     f"({result['raw']:g} de {result['max']:g} pontos possíveis; "
@@ -564,7 +661,7 @@ if active_tab_index == 1:
         if not indicated:
             st.info(
                 "Sem indicação suficiente: nenhum tratamento atingiu o "
-                f"limiar mínimo de {LIMIAR_MINIMO:.0%} (regra R6)."
+                f"limiar mínimo de {params['limiar_minimo']:.0%} (regra R6)."
             )
         for idx, result in enumerate(indicated, start=1):
             prioridade = {1: "Alta", 2: "Média"}.get(idx, "Baixa")
@@ -583,7 +680,7 @@ if active_tab_index == 1:
                 show_explanations(result)
 
         st.markdown("### Regras usadas")
-        st.code(RULES_TEXT, language="text")
+        st.code(rules_text(**params), language="text")
 
 if active_tab_index == 2:
     st.subheader("Representação do conhecimento")
@@ -600,8 +697,10 @@ if active_tab_index == 2:
         if data["type"] == "integrado":
             st.write(
                 f"Não pontua por habilidade. É indicada quando pelo menos "
-                f"{MIN_TRATAMENTOS_INTEGRADA} destes tratamentos atingem "
-                f"{LIMIAR_INTEGRADA:.0%}: " + ", ".join(data["combines"]) + "."
+                f"{st.session_state['param_min_tratamentos']} destes "
+                f"tratamentos atingem "
+                f"{st.session_state['param_limiar_integrada']}%: "
+                + ", ".join(data["combines"]) + "."
             )
         else:
             st.write(", ".join(data["skills"]))
@@ -658,10 +757,12 @@ if active_tab_index == 3:
     )
 
     graph_answers = st.session_state.get("form_answers", {})
-    graph_results = calculate_recommendations(graph_answers)
+    graph_params = current_params()
+    graph_results = calculate_recommendations(graph_answers, **graph_params)
     top_result = graph_results[0] if graph_results[0]["indicated"] else None
     recommended_treatment = top_result["treatment"] if top_result else None
-    skill_contributions = calculate_skill_contributions(graph_answers)
+    skill_contributions = calculate_skill_contributions(graph_answers,
+                                                        **graph_params)
     recommended_contributions = (
         skill_contributions[recommended_treatment] if top_result else {}
     )
@@ -763,7 +864,7 @@ if active_tab_index == 3:
     else:
         st.markdown(
             "Sem indicação suficiente: nenhum tratamento atingiu o limiar "
-            f"mínimo de {LIMIAR_MINIMO:.0%}."
+            f"mínimo de {graph_params['limiar_minimo']:.0%}."
         )
     st.caption(
         "Setas verdes: a habilidade contribuiu para a pontuação da "

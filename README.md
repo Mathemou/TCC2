@@ -1,4 +1,4 @@
-# Trilha — recomendação explicável de intervenções (protótipo do TCC)
+# TEAjuda — recomendação explicável de intervenções (protótipo do TCC)
 
 ## Objetivo
 
@@ -97,6 +97,12 @@ vantagem só por serem maiores.
 - A **intervenção integrada** não pontua por habilidade. Ela é indicada quando pelo menos
   **2 tratamentos específicos atingem 30%**, ou seja, quando a dificuldade está distribuída
   entre domínios. Nesse caso aparece em 1º lugar.
+
+Os três limiares (15%, 30% e 2 tratamentos) são os **valores padrão**. Na aba
+**Resultado**, o bloco "Limiares de indicação" permite ajustá-los durante a sessão,
+com uma explicação curta de cada um e um botão para restaurar os padrões. Os
+valores ajustados valem também para as abas Explicação e Grafo, mas não alteram a
+base de conhecimento nem o gerador do grafo, que sempre usa os padrões.
 
 ### Inconsistências
 

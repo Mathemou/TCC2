@@ -1,4 +1,4 @@
-# Grafo de conhecimento instanciado — Trilha (TCC2)
+# Grafo de conhecimento instanciado — TEAjuda (TCC2)
 
 Este grafo instancia a ontologia de `diagrama uml/grafo.png` (`grafo.tonto`), com as extensões
 de `grafo.corrigido.tonto`. Os dados e as regras vêm do **mesmo motor usado pelo protótipo**
