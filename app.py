@@ -121,7 +121,10 @@ def parse_imported_form(file_bytes):
         original: normalized
         for original, normalized in zip(reader.fieldnames, fieldnames)
     }
-    has_patient = "paciente_id" in fieldnames
+    # "acompanhado_id" é o nome atual; "paciente_id" ainda é aceito em
+    # arquivos antigos.
+    id_field = next((f for f in ("acompanhado_id", "paciente_id")
+                     if f in fieldnames), None)
     forms = defaultdict(dict)
     row_numbers = defaultdict(dict)
 
@@ -132,7 +135,7 @@ def parse_imported_form(file_bytes):
             if key is not None
         }
         skill_id = row.get("habilidade_id", "").upper()
-        patient_id = row.get("paciente_id", "geral") if has_patient else "geral"
+        patient_id = row.get(id_field, "geral") if id_field else "geral"
         response_text = row.get("resposta", "")
 
         if skill_id not in SKILL_CATALOG:
@@ -146,11 +149,11 @@ def parse_imported_form(file_bytes):
             )
             continue
         if not patient_id:
-            errors.append(f"Linha {line_number}: paciente_id não pode ser vazio.")
+            errors.append(f"Linha {line_number}: acompanhado_id não pode ser vazio.")
             continue
         if skill_id in forms[patient_id]:
             errors.append(
-                f"Linha {line_number}: habilidade {skill_id} duplicada para o paciente '{patient_id}'."
+                f"Linha {line_number}: habilidade {skill_id} duplicada para o acompanhado '{patient_id}'."
             )
             continue
 
@@ -162,7 +165,7 @@ def parse_imported_form(file_bytes):
         missing_ids = expected_ids - set(answers)
         if missing_ids:
             errors.append(
-                f"Paciente '{patient_id}': habilidades ausentes: "
+                f"Acompanhado '{patient_id}': habilidades ausentes: "
                 f"{', '.join(sorted(missing_ids))}."
             )
 
@@ -329,7 +332,7 @@ def show_param_controls():
 
 st.title("TEAjuda - Análise de inconsistência em relatórios e recomendação de intervenções baseado em grafo de conhecimento")
 st.caption(
-    "Protótipo do TCC2. A partir da classificação das habilidades do paciente, "
+    "Protótipo do TCC2. A partir da classificação das habilidades do acompanhado, "
     "um conjunto de regras percorre o grafo de habilidades e ordena os "
     "tratamentos. O resultado serve de apoio à equipe e não substitui a "
     "avaliação profissional; as regras ainda estão em validação."
@@ -373,7 +376,7 @@ with st.sidebar.expander("Ferramentas de teste"):
     imported_file = st.file_uploader(
         "Selecione um arquivo CSV ou TXT",
         type=["csv", "txt"],
-        help="Use habilidade_id,resposta ou paciente_id,habilidade_id,resposta.",
+        help="Use habilidade_id,resposta ou acompanhado_id,habilidade_id,resposta.",
     )
     if imported_file is not None:
         imported_data = parse_imported_form(imported_file.getvalue())
@@ -386,7 +389,7 @@ with st.sidebar.expander("Ferramentas de teste"):
             selected_patient = patient_ids[0]
             if len(patient_ids) > 1:
                 selected_patient = st.selectbox(
-                    "Selecione o paciente",
+                    "Selecione o acompanhado",
                     patient_ids,
                     key="import_patient",
                 )
@@ -397,7 +400,7 @@ with st.sidebar.expander("Ferramentas de teste"):
             ):
                 apply_imported_answers(imported_data["forms"][selected_patient])
                 st.success(
-                    f"{len(SKILL_CATALOG)} respostas importadas para o paciente "
+                    f"{len(SKILL_CATALOG)} respostas importadas para o acompanhado "
                     f"'{selected_patient}'. Revise o formulário antes de processar."
                 )
 
@@ -436,7 +439,7 @@ if active_tab_index == 0:
     with st.expander("Como usar a plataforma", expanded=True):
         st.markdown(
             """
-O TEAjuda sugere intervenções a partir do desempenho do paciente em 30
+O TEAjuda sugere intervenções a partir do desempenho do acompanhado em 30
 habilidades: 10 de autocuidado, 10 motoras grossas e 10 motoras finas. O uso segue as abas no topo da página:
 
 1. **Formulário.** Para cada habilidade, marque o desempenho registrado no
@@ -452,7 +455,7 @@ habilidades: 10 de autocuidado, 10 motoras grossas e 10 motoras finas. O uso seg
    habilidades cada tratamento trabalha, as relações entre habilidades
    (pré-requisito, composição e facilitação) e os itens do Inventário Portage
    Operacionalizado que fundamentam cada uma.
-4. **Grafo.** Desenha as respostas do paciente como um grafo, ligando as
+4. **Grafo.** Desenha as respostas do acompanhado como um grafo, ligando as
    habilidades aos tratamentos e destacando o que contribuiu para cada
    pontuação.
 5. **Avaliação.** Depois de usar o protótipo, responda ao questionário de
@@ -750,9 +753,9 @@ if active_tab_index == 2:
                    "precisa ser conferida na edição do Manual usada no TCC.")
 
 if active_tab_index == 3:
-    st.subheader("Grafo do formulário do paciente")
+    st.subheader("Grafo do formulário do acompanhado")
     st.write(
-        "Paciente, áreas e habilidades preenchidas no formulário. A cor de "
+        "Acompanhado, áreas e habilidades preenchidas no formulário. A cor de "
         "cada habilidade indica o desempenho informado."
     )
 
@@ -767,7 +770,7 @@ if active_tab_index == 3:
         skill_contributions[recommended_treatment] if top_result else {}
     )
     graph = nx.DiGraph()
-    graph.add_node("paciente", label="Paciente", node_type="paciente")
+    graph.add_node("acompanhado", label="Acompanhado", node_type="acompanhado")
     graph.add_node("autocuidado", label="Autocuidado", node_type="categoria")
     graph.add_node("motor", label="Motor", node_type="categoria")
     if top_result:
@@ -776,8 +779,8 @@ if active_tab_index == 3:
             label=recommended_treatment,
             node_type="intervencao",
         )
-    graph.add_edge("paciente", "autocuidado")
-    graph.add_edge("paciente", "motor")
+    graph.add_edge("acompanhado", "autocuidado")
+    graph.add_edge("acompanhado", "motor")
 
     for skill, domain in SKILLS.items():
         graph.add_node(
@@ -803,11 +806,11 @@ if active_tab_index == 3:
         return str(value).replace("\\", "\\\\").replace('"', '\\"')
 
     dot_lines = [
-        "digraph paciente {",
+        "digraph acompanhado {",
         '  graph [rankdir=LR, bgcolor="white", pad="0.3", nodesep="0.35", ranksep="1.1"];',
         '  node [fontname="Arial", fontsize=11, style="filled", color="#64748B"];',
         '  edge [color="#94A3B8", arrowsize=0.7];',
-        '  "paciente" [label="Paciente", shape=ellipse, fillcolor="#BFDBFE", fontsize=14];',
+        '  "acompanhado" [label="Acompanhado", shape=ellipse, fillcolor="#BFDBFE", fontsize=14];',
         '  "autocuidado" [label="Autocuidado", shape=box, fillcolor="#DDD6FE", fontsize=13];',
         '  "motor" [label="Motor", shape=box, fillcolor="#DDD6FE", fontsize=13];',
     ]

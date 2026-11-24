@@ -30,18 +30,39 @@ Todas as habilidades começam sem seleção. Quando uma pergunta permanece sem
 preenchimento, ela é considerada uma habilidade que não foi trabalhada e não
 contribui para a pontuação do grafo.
 
-O formulário contém 30 habilidades, 10 para cada tratamento específico:
+O formulário contém **30 habilidades**, derivadas do IPO e divididas
+igualmente entre os três tratamentos específicos (10 para cada):
 
-- Autocuidado: Alimentação, Escovação, Fio dental, Cuidado com o corpo,
-  Cuidado com o cabelo, Cuidado com o rosto, Cuidado com as mãos, Vestuário,
-  Manuseio de ajustes e Tarefas de banheiro.
-- Motor grosso: Locomoção geral, Subir e descer escadas, Saltos, Brinquedos de
-  parque, Triciclo, bicicleta e patinete, Equilíbrio estático, Equilíbrio
-  dinâmico, Arremessar e rolar bola, Receber e quicar bola e Chutar e rebater bola.
-- Motor fino: Preensão, Encaixe de pinos e argolas, Empilhar peças, Enfiagem de
-  contas, Dobrar papel, Montagem de quebra-cabeças, Preensão e controle de lápis,
-  Escrita, cópia de letras e desenho, Uso de tesoura e Manipulação de fechos,
-  trincos e maçanetas.
+| Domínio | Tratamento que trabalha | Habilidades |
+|---|---|---|
+| Autocuidado | Treino de habilidades de autocuidado | 10 |
+| Motor grosso | Treino de habilidades motoras grossas | 10 |
+| Motor fino | Treino de habilidades motoras finas | 10 |
+| **Total** | | **30** |
+
+No código, motor grosso e motor fino pertencem ao mesmo domínio `motor` (20
+habilidades). A separação entre os dois é feita pelo tratamento que trabalha
+cada habilidade.
+
+| Código | Autocuidado | Código | Motor grosso | Código | Motor fino |
+|---|---|---|---|---|---|
+| AC01 | Alimentação | MO01 | Locomoção geral | MO06 | Preensão |
+| AC02 | Escovação | MO02 | Subir e descer escadas | MO07 | Encaixe de pinos e argolas |
+| AC03 | Fio dental | MO16 | Saltos | MO08 | Empilhar peças |
+| AC04 | Cuidado com o corpo | MO17 | Brinquedos de parque | MO09 | Enfiagem de contas |
+| AC05 | Cuidado com o cabelo | MO18 | Triciclo, bicicleta e patinete | MO10 | Dobrar papel |
+| AC06 | Cuidado com o rosto | MO03 | Equilíbrio estático | MO11 | Montagem de quebra-cabeças |
+| AC07 | Cuidado com as mãos | MO04 | Equilíbrio dinâmico | MO12 | Preensão e controle de lápis |
+| AC08 | Vestuário | MO05 | Arremessar e rolar bola | MO13 | Escrita, cópia de letras e desenho |
+| AC09 | Manuseio de ajustes | MO19 | Receber e quicar bola | MO14 | Uso de tesoura |
+| AC10 | Tarefas de banheiro | MO20 | Chutar e rebater bola | MO15 | Manipulação de fechos, trincos e maçanetas |
+
+Os códigos são os usados na importação de formulários e em
+`base_conhecimento/*.csv`. Os códigos do motor grosso não são sequenciais
+porque MO16 a MO20 foram criados na ampliação descrita abaixo. A lista
+está em `motor_regras.py` (`SKILL_CATALOG`), e os itens do IPO de cada
+habilidade, em `base_conhecimento/habilidades_ipo.csv`. Das 30 habilidades,
+29 têm itens do IPO. *Fio dental* não tem item correspondente.
 
 O motor grosso tinha 5 habilidades. Com tão poucas, uma única dificuldade já
 indicava o tratamento, o que quase não acontecia nos outros dois. Por isso ele
@@ -51,7 +72,22 @@ antiga habilidade de bolas foi dividida em três; e Triciclo, bicicleta e
 patinete foi criada com itens do IPO que ainda não estavam mapeados (M-87, M-107,
 M-131, M-132, M-135). Outros itens motores grossos que não estavam mapeados
 também entraram nas novas habilidades (M-60, M-88, M-100, M-101, M-115, M-128,
-M-133, M-136, M-138, M-140).
+M-133, M-136, M-138, M-140). Com isso, o formulário passou de 25 para 30
+habilidades.
+
+### Importação de formulários
+
+No menu lateral, em **Ferramentas de teste**, é possível importar um CSV ou TXT
+com as colunas `habilidade_id,resposta` ou `acompanhado_id,habilidade_id,resposta`.
+Arquivos antigos que usam a coluna `paciente_id` continuam sendo aceitos.
+
+- `habilidade_id`: um dos 30 códigos da tabela acima.
+- `resposta`: 0 = em branco, 1 = Independente, 2 = Realiza com auxílio,
+  3 = Não realiza.
+- Cada acompanhado precisa ter as **30 habilidades**, sem repetição. Se faltar
+  alguma, o arquivo não é aplicado e o sistema lista os códigos ausentes.
+
+O botão "Baixar modelo CSV vazio" gera o arquivo já com os 30 códigos.
 
 ### Grafo
 
@@ -68,6 +104,11 @@ Existem três tipos principais de relação:
    - ficam em `base_conhecimento/relacoes_habilidades.csv`, com os itens do IPO e a
      justificativa de cada uma, e podem ser editadas no Excel (separador `;`). O mapeamento
      das 30 habilidades para os itens do IPO está em `base_conhecimento/habilidades_ipo.csv`.
+   - hoje são **28 relações**: 18 de pré-requisito, 2 de composição e 8 de facilitação.
+     Elas envolvem 22 das 30 habilidades. As outras 8 ainda não têm nenhuma relação e
+     pontuam só de forma direta: Cuidado com o corpo, Cuidado com o rosto, Cuidado com
+     as mãos, Brinquedos de parque, Triciclo, bicicleta e patinete, Arremessar e rolar
+     bola, Receber e quicar bola e Chutar e rebater bola.
 
 3. **resposta → peso**
    - a resposta do formulário transforma a classificação em uma evidência quantitativa.
@@ -78,8 +119,8 @@ O sistema soma os pesos das dificuldades relacionadas a cada tratamento.
 
 Exemplo:
 
-- Higiene oral = "Não realiza" → peso 2
-- Tratamento de autocuidado trabalha higiene oral
+- Escovação = "Não realiza" → peso 2
+- Treino de habilidades de autocuidado trabalha Escovação
 - tratamento recebe +2
 
 Uma relação indireta pode receber peso parcial:
@@ -111,7 +152,7 @@ O sistema avisa quando as respostas se contradizem segundo as relações. Por ex
 pré-requisito estiver "com auxílio", o alerta é **moderado**. Vale o mesmo para composição,
 com o todo "Independente" e a parte com dificuldade. Facilitação não gera alerta.
 
-As inconsistências aparecem na aba Resultado e no grafo do paciente, com a fundamentação no IPO.
+As inconsistências aparecem na aba Resultado e no grafo do acompanhado, com a fundamentação no IPO.
 **São apenas alertas: não alteram a pontuação nem a recomendação.**
 
 Os dados e as regras ficam em `motor_regras.py`, incluindo os limiares no topo do arquivo.
@@ -122,10 +163,12 @@ Esse módulo é usado pelo `app.py` e pelo gerador do grafo de conhecimento
 
 Os nomes e pesos deste protótipo são apenas ilustrativos. Para a versão acadêmica, recomenda-se levantar com profissionais:
 
-- quais habilidades entram no formulário;
+- quais habilidades entram no formulário (hoje 30, 10 por tratamento) e se a
+  divisão do motor grosso em 10 habilidades é adequada;
 - como cada habilidade deve ser classificada;
 - quais tratamentos trabalham cada habilidade;
-- as relações entre habilidades e o tipo de cada uma (`base_conhecimento/relacoes_habilidades.csv`);
+- as relações entre habilidades e o tipo de cada uma (`base_conhecimento/relacoes_habilidades.csv`),
+  inclusive se as 8 habilidades sem nenhuma relação devem ganhar alguma;
 - a numeração dos itens do IPO na edição do Manual usada no TCC;
 - quais regras determinam prioridade;
 - como lidar com empate;

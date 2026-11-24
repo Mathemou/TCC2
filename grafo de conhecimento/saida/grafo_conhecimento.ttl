@@ -2549,29 +2549,29 @@ tcc:HabilidadeMotora a gufo:SubKind,
     rdfs:subClassOf tcc:Habilidade .
 
 inst:pessoa_P003 a tcc:Pessoa ;
-    rdfs:label "Paciente fictício C (P003)"@pt-br ;
+    rdfs:label "Acompanhado fictício C (P003)"@pt-br ;
     tcc:dataDeNascimento "2018-11-20"^^xsd:date ;
-    tcc:nome "Paciente fictício C" .
+    tcc:nome "Acompanhado fictício C" .
 
 inst:pessoa_P001 a tcc:Pessoa ;
-    rdfs:label "Paciente fictício A (P001)"@pt-br ;
+    rdfs:label "Acompanhado fictício A (P001)"@pt-br ;
     tcc:dataDeNascimento "2019-03-14"^^xsd:date ;
-    tcc:nome "Paciente fictício A" .
+    tcc:nome "Acompanhado fictício A" .
 
 inst:pessoa_P002 a tcc:Pessoa ;
-    rdfs:label "Paciente fictício B (P002)"@pt-br ;
+    rdfs:label "Acompanhado fictício B (P002)"@pt-br ;
     tcc:dataDeNascimento "2020-08-02"^^xsd:date ;
-    tcc:nome "Paciente fictício B" .
+    tcc:nome "Acompanhado fictício B" .
 
 inst:pessoa_P005 a tcc:Pessoa ;
-    rdfs:label "Paciente fictício E (P005)"@pt-br ;
+    rdfs:label "Acompanhado fictício E (P005)"@pt-br ;
     tcc:dataDeNascimento "2020-01-30"^^xsd:date ;
-    tcc:nome "Paciente fictício E" .
+    tcc:nome "Acompanhado fictício E" .
 
 inst:pessoa_P004 a tcc:Pessoa ;
-    rdfs:label "Paciente fictício D (P004)"@pt-br ;
+    rdfs:label "Acompanhado fictício D (P004)"@pt-br ;
     tcc:dataDeNascimento "2019-06-05"^^xsd:date ;
-    tcc:nome "Paciente fictício D" .
+    tcc:nome "Acompanhado fictício D" .
 
 tcc:AvaliacaoHabilidade a gufo:Kind,
         owl:Class ;

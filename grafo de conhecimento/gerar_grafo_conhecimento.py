@@ -6,7 +6,7 @@ Gera o GRAFO DE CONHECIMENTO INSTANCIADO do protótipo TEAjuda (TCC2).
     Instâncias (ABox) ->  dados e regras de ../motor_regras.py (os mesmos
                           usados pelo app.py), relações entre habilidades de
                           ../base_conhecimento/*.csv (derivadas do Inventário
-                          Portage Operacionalizado) + pacientes fictícios
+                          Portage Operacionalizado) + acompanhados fictícios
 
 Saídas (pasta ./saida):
     grafo_conhecimento.ttl      TBox (em gUFO) + ABox, em RDF/Turtle
@@ -17,7 +17,7 @@ Execução (a partir de qualquer pasta):
     pip install rdflib pyshacl
     python gerar_grafo_conhecimento.py
 
-Todos os pacientes são FICTÍCIOS.
+Todos os acompanhados são FICTÍCIOS.
 """
 
 from __future__ import annotations
@@ -167,13 +167,13 @@ ID_TRAT = {nome: d["id"] for nome, d in TRATAMENTOS.items()}
 NOME_TRAT = {d["id"]: nome for nome, d in TRATAMENTOS.items()}
 
 # =====================================================================
-# 3. PACIENTES FICTÍCIOS (respostas do formulário, por código)
+# 3. ACOMPANHADOS FICTÍCIOS (respostas do formulário, por código)
 # =====================================================================
 I, A, N, B = "Independente", "Realiza com auxílio", "Não realiza", None
 
-PACIENTES = {
+ACOMPANHADOS = {
     "P001": {
-        "nome": "Paciente fictício A", "nascimento": date(2019, 3, 14),
+        "nome": "Acompanhado fictício A", "nascimento": date(2019, 3, 14),
         "prontuario": "PRT-2026-001", "data_avaliacao": date(2026, 9, 15),
         "data_recomendacao": date(2026, 9, 22),
         "perfil": "dificuldades predominantes de autocuidado",
@@ -187,7 +187,7 @@ PACIENTES = {
         },
     },
     "P002": {
-        "nome": "Paciente fictício B", "nascimento": date(2020, 8, 2),
+        "nome": "Acompanhado fictício B", "nascimento": date(2020, 8, 2),
         "prontuario": "PRT-2026-002", "data_avaliacao": date(2026, 9, 16),
         "data_recomendacao": date(2026, 9, 23),
         "perfil": "dificuldades predominantes de motricidade fina",
@@ -201,14 +201,14 @@ PACIENTES = {
         },
     },
     "P003": {
-        "nome": "Paciente fictício C", "nascimento": date(2018, 11, 20),
+        "nome": "Acompanhado fictício C", "nascimento": date(2018, 11, 20),
         "prontuario": "PRT-2026-003", "data_avaliacao": date(2026, 9, 17),
         "data_recomendacao": date(2026, 9, 24),
         "perfil": "sem dificuldades identificadas (caso controle)",
         "respostas": {c: I for c in SKILL_CATALOG} | {"MO10": B, "MO14": B},
     },
     "P004": {
-        "nome": "Paciente fictício D", "nascimento": date(2019, 6, 5),
+        "nome": "Acompanhado fictício D", "nascimento": date(2019, 6, 5),
         "prontuario": "PRT-2026-004", "data_avaliacao": date(2026, 9, 18),
         "data_recomendacao": date(2026, 9, 25),
         "perfil": "dificuldades distribuídas entre autocuidado e motricidade fina",
@@ -218,7 +218,7 @@ PACIENTES = {
         },
     },
     "P005": {
-        "nome": "Paciente fictício E", "nascimento": date(2020, 1, 30),
+        "nome": "Acompanhado fictício E", "nascimento": date(2020, 1, 30),
         "prontuario": "PRT-2026-005", "data_avaliacao": date(2026, 9, 19),
         "data_recomendacao": date(2026, 9, 26),
         "perfil": "formulário com respostas inconsistentes",
@@ -235,7 +235,7 @@ PACIENTES = {
 
 
 def respostas_por_nome(pid: str) -> dict:
-    return {SKILL_CATALOG[c]: s for c, s in PACIENTES[pid]["respostas"].items()}
+    return {SKILL_CATALOG[c]: s for c, s in ACOMPANHADOS[pid]["respostas"].items()}
 
 
 def prioridade_por_posicao(pos: int) -> str:
@@ -472,9 +472,9 @@ def construir_abox(g: Graph) -> dict:
             lbl(k, f"Dificuldade nas habilidades-alvo indica {nome} "
                    f"(a partir de {motor.LIMIAR_MINIMO:.0%})")
 
-    # --- Pacientes, prontuários, avaliações e recomendações ----------
+    # --- Acompanhados, prontuários, avaliações e recomendações ----------
     resultados = {}
-    for pid, p in PACIENTES.items():
+    for pid, p in ACOMPANHADOS.items():
         pe = INST[f"pessoa_{pid}"]
         g.add((pe, RDF.type, TCC.Pessoa))
         g.add((pe, TCC.nome, Literal(p["nome"])))
@@ -598,7 +598,7 @@ def conferir_por_sparql(g: Graph) -> dict:
         t = str(r.trat).split("#")[-1]
         soma[(pid, t)] = (float(r.soma), float(r.maximo))
     out = {}
-    for pid in PACIENTES:
+    for pid in ACOMPANHADOS:
         for t, limiar in especificos.items():
             s, m = soma.get((pid, t), (0.0, 0.0))
             score = s / m if m else 0.0
@@ -729,11 +729,11 @@ def dot_relacoes() -> str:
     return "\n".join(L)
 
 
-def dot_paciente(pid: str, ranking) -> str:
+def dot_acompanhado(pid: str, ranking) -> str:
     """Tratamento <- Recomendação -> Avaliação -> Habilidade."""
-    p = PACIENTES[pid]
+    p = ACOMPANHADOS[pid]
     titulo = f"Grafo de conhecimento instanciado — {pid} ({p['perfil']})"
-    L = [f"digraph paciente_{pid} {{",
+    L = [f"digraph acompanhado_{pid} {{",
          '  graph [rankdir=LR, compound=true, fontname="Helvetica", nodesep=0.10, ranksep=1.3, '
          f'newrank=true, label={q(titulo)}, labelloc=t, fontsize=18];',
          '  node [fontname="Helvetica", fontsize=10, style="filled,rounded", shape=box, color="#555555"];',
@@ -839,8 +839,10 @@ def renderizar(nome: str, dot_src: str) -> None:
 
 def main() -> None:
     SAIDA.mkdir(exist_ok=True)
-    for antigo in SAIDA.glob("grafo_paciente_*"):
-        antigo.unlink()
+    # "grafo_paciente_*" é o nome usado nas versões anteriores.
+    for padrao in ("grafo_acompanhado_*", "grafo_paciente_*"):
+        for antigo in SAIDA.glob(padrao):
+            antigo.unlink()
     g = Graph()
     for pfx, ns in (("tcc", TCC), ("inst", INST), ("gufo", GUFO),
                     ("owl", OWL), ("rdfs", RDFS), ("xsd", XSD)):
@@ -870,7 +872,7 @@ def main() -> None:
     sparql = conferir_por_sparql(g)
     divergencias = 0
     for pid, ranking in resultados.items():
-        linhas.append(f"\n{pid} — {PACIENTES[pid]['perfil']}")
+        linhas.append(f"\n{pid} — {ACOMPANHADOS[pid]['perfil']}")
         pos = 0
         for r in ranking:
             s_q, ind_q = sparql[(pid, ID_TRAT[r["treatment"]])]
@@ -899,10 +901,10 @@ def main() -> None:
     via_sparql = {(str(r.pessoa).split("_")[-1], str(r.rel).split("rel_")[-1], str(r.sev))
                   for r in g.query(SPARQL_INCONSISTENCIAS)}
     via_motor = set()
-    for pid in PACIENTES:
+    for pid in ACOMPANHADOS:
         for item in motor.detect_inconsistencies(respostas_por_nome(pid)):
             via_motor.add((pid, item["relation"]["id"], item["severity"]))
-    for pid in PACIENTES:
+    for pid in ACOMPANHADOS:
         itens = sorted(x for x in via_motor if x[0] == pid)
         linhas.append(f"{pid}: {len(itens)} inconsistência(s)")
         for _, rid, sev in itens:
@@ -916,7 +918,7 @@ def main() -> None:
     renderizar("grafo_camada_conhecimento", dot_camada_conhecimento())
     renderizar("grafo_relacoes_habilidades", dot_relacoes())
     for pid, ranking in resultados.items():
-        renderizar(f"grafo_paciente_{pid}", dot_paciente(pid, ranking))
+        renderizar(f"grafo_acompanhado_{pid}", dot_acompanhado(pid, ranking))
     print("Figuras geradas em", SAIDA)
 
 

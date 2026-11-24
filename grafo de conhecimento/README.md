@@ -3,7 +3,7 @@
 Este grafo instancia a ontologia de `diagrama uml/grafo.png` (`grafo.tonto`), com as extensões
 de `grafo.corrigido.tonto`. Os dados e as regras vêm do **mesmo motor usado pelo protótipo**
 (`../motor_regras.py`). As relações entre habilidades e o mapeamento para o **Inventário Portage
-Operacionalizado (IPO)** estão em `../base_conhecimento/*.csv`. O grafo também tem **5 pacientes
+Operacionalizado (IPO)** estão em `../base_conhecimento/*.csv`. O grafo também tem **5 acompanhados
 fictícios**.
 
 ```
@@ -24,7 +24,7 @@ Prontuário → Avaliações → Relações entre habilidades (IPO) → Inconsis
 | `saida/relatorio_validacao.txt` | SHACL, base de conhecimento e conferências SPARQL × motor |
 | `saida/grafo_relacoes_habilidades.png/.svg` | **Somente as relações entre as habilidades**, por tipo |
 | `saida/grafo_camada_conhecimento.png/.svg` | Especialista → Conhecimento → Tratamento/Habilidade |
-| `saida/grafo_paciente_P00X.png/.svg` | Grafo instanciado de cada paciente, com as inconsistências |
+| `saida/grafo_acompanhado_P00X.png/.svg` | Grafo instanciado de cada acompanhado, com as inconsistências |
 
 ```bash
 pip install rdflib pyshacl
@@ -59,9 +59,9 @@ segue a versão consultada (ver *Fontes*) e deve ser conferida na edição do Ma
 
 | Tipo | Significado | Peso indireto (R2) | Gera inconsistência (R7)? |
 |---|---|---|---|
-| **Pré-requisito** (17) | A origem é condição necessária para o destino | 0,5 | Sim |
+| **Pré-requisito** (18) | A origem é condição necessária para o destino | 0,5 | Sim |
 | **Composição** (2) | A origem é parte do destino | 0,5 | Sim |
-| **Facilitação** (7) | A origem favorece o destino, mas não é necessária | 0,25 | Não |
+| **Facilitação** (8) | A origem favorece o destino, mas não é necessária | 0,25 | Não |
 | Causalidade | — | — | Não modelada por enquanto |
 
 Resumo das relações (detalhes e justificativas no CSV e na figura `grafo_relacoes_habilidades`):
@@ -113,7 +113,7 @@ avaliações contraditórias (`avaliacaoOrigem` e `avaliacaoDestino`) e à rela�
 - toda violação existente nas respostas está registrada;
 - todo registro corresponde a uma violação real, com a severidade correta.
 
-| Paciente | Inconsistências |
+| Acompanhado | Inconsistências |
 |---|---|
 | P001 | nenhuma |
 | P002 | **Alta:** Preensão "Não realiza" × Escovação e Cuidado com o cabelo "Independente" · Moderada: Vestuário × Tarefas de banheiro |
@@ -138,19 +138,23 @@ um exemplo real do tipo de erro de preenchimento que a regra pega.
 
 ### Resultados
 
-| Paciente | Perfil | Indicados (prioridade) |
+| Acompanhado | Perfil | Indicados (prioridade) |
 |---|---|---|
 | P001 | autocuidado | Autocuidado 60,5% (Alta) |
 | P002 | motor fino | Integrada 34,9% (Alta) · Motor fino 86,1% (Media) · Autocuidado 34,9% (Baixa) |
 | P003 | sem dificuldades | — sem indicação suficiente |
 | P004 | distribuído | Integrada 38,5% (Alta) · Autocuidado 42,1% (Media) · Motor fino 38,5% (Baixa) |
-| P005 | formulário inconsistente | Integrada 40,4% · Motor fino 85,2% · Autocuidado 40,4% · Motor grosso 24,1% |
+| P005 | formulário inconsistente | Integrada 40,4% (Alta) · Motor fino 85,2% (Media) · Autocuidado 40,4% (Baixa) |
 
 As pontuações mudaram em relação à versão anterior, porque as relações agora são outras e têm
 pesos por tipo. Por exemplo, Preensão passou a ser pré-requisito de 5 habilidades de autocuidado.
 Uma dificuldade de pinça agora também pesa no treino de autocuidado, e por isso P002 passou a
 receber a intervenção integrada. Em P001, o motor fino caiu para 11,3% e deixou de ser indicado.
 Vale discutir com as orientadoras se esse efeito é o desejado.
+
+Com o formulário de 30 habilidades (motor grosso ampliado de 5 para 10), o treino de motricidade
+grossa de P005 fica em 14,0%, abaixo do limiar de 15%, e não é mais indicado. Na versão anterior
+deste README, ele aparecia com 24,1%.
 
 As pontuações e as inconsistências foram **recalculadas por SPARQL usando só o grafo**. As duas
 batem com o motor do protótipo, sem nenhuma divergência.
@@ -160,12 +164,12 @@ batem com o motor do protótipo, sem nenhuma divergência.
 | Classe | Instâncias |
 |---|---|
 | Pessoa / Prontuario | 5 / 5 (fictícios) |
-| Habilidade e subkinds | 29: os 25 itens do formulário, com `itemIPO` e `idadeInicialIPO`, mais 4 subkinds sem item no formulário |
-| AvaliacaoHabilidade | 125 |
-| **RelacaoHabilidade**: PreRequisito / Composicao / Facilitacao | 17 / 2 / 7 |
+| Habilidade e subkinds | 34: as 30 habilidades do formulário (29 com `itemIPO` e `idadeInicialIPO`; *Fio dental* não tem item no IPO), mais 4 subkinds sem item no formulário |
+| AvaliacaoHabilidade | 150 (5 acompanhados × 30 habilidades) |
+| **RelacaoHabilidade**: PreRequisito / Composicao / Facilitacao | 18 / 2 / 8 |
 | **Inconsistencia** | 13 |
 | ConhecimentoSimples / ConhecimentoComposto | 3 / 1 |
-| Recomendacao / Tratamento / Especialista | 11 / 4 / 2 |
+| Recomendacao / Tratamento / Especialista | 10 / 4 / 2 |
 
 ## 5. Validação
 
@@ -186,11 +190,11 @@ batem com o motor do protótipo, sem nenhuma divergência.
 ```sparql
 PREFIX tcc: <http://example.org/sigamaes/ontologia#>
 
-# Inconsistências de cada paciente, com a relação e a fundamentação no IPO
-SELECT ?paciente ?severidade ?origem ?destino ?fundamentacao WHERE {
-  ?i tcc:inconsistenciaDe/tcc:nome ?paciente ; tcc:severidade ?severidade ; tcc:violaRelacao ?r .
+# Inconsistências de cada acompanhado, com a relação e a fundamentação no IPO
+SELECT ?acompanhado ?severidade ?origem ?destino ?fundamentacao WHERE {
+  ?i tcc:inconsistenciaDe/tcc:nome ?acompanhado ; tcc:severidade ?severidade ; tcc:violaRelacao ?r .
   ?r tcc:origem/tcc:nome ?origem ; tcc:destino/tcc:nome ?destino ; tcc:fundamentacao ?fundamentacao .
-} ORDER BY ?paciente ?severidade
+} ORDER BY ?acompanhado ?severidade
 
 # Pré-requisitos de uma habilidade, com os itens do IPO
 SELECT ?prereq ?item WHERE {

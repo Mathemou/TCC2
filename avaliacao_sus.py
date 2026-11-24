@@ -82,7 +82,7 @@ ESCALA_QUANTIDADE = {
 }
 PERGUNTA_QUANTIDADE = "O que você achou da quantidade de perguntas do formulário?"
 PERGUNTA_COBERTURA = ("As habilidades do formulário cobrem de forma satisfatória "
-                      "o desempenho do paciente em autocuidado e motricidade.")
+                      "o desempenho do acompanhado em autocuidado e motricidade.")
 PERGUNTA_SUGESTAO = ("Alguma habilidade está faltando, deveria ser dividida em "
                      "partes menores ou poderia ser agrupada com outra?")
 
