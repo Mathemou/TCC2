@@ -818,7 +818,7 @@ inst:rec_P001_1 a tcc:Recomendacao ;
     tcc:recomenda inst:trat_autocuidado .
 
 inst:rec_P002_1 a tcc:Recomendacao ;
-    rdfs:label "Recomendação P002 nº1: Intervenção integrada autocuidado + motor"@pt-br ;
+    rdfs:label "Recomendação P002 nº1: Intervenção integrada autocuidado + motora fina"@pt-br ;
     tcc:baseadaEm inst:aval_P002_AC01,
         inst:aval_P002_AC08,
         inst:aval_P002_AC09,
@@ -873,7 +873,7 @@ inst:rec_P002_3 a tcc:Recomendacao ;
     tcc:recomenda inst:trat_autocuidado .
 
 inst:rec_P004_1 a tcc:Recomendacao ;
-    rdfs:label "Recomendação P004 nº1: Intervenção integrada autocuidado + motor"@pt-br ;
+    rdfs:label "Recomendação P004 nº1: Intervenção integrada autocuidado + motora fina"@pt-br ;
     tcc:baseadaEm inst:aval_P004_AC02,
         inst:aval_P004_AC03,
         inst:aval_P004_AC05,
@@ -921,7 +921,7 @@ inst:rec_P004_3 a tcc:Recomendacao ;
     tcc:recomenda inst:trat_motor_fino .
 
 inst:rec_P005_1 a tcc:Recomendacao ;
-    rdfs:label "Recomendação P005 nº1: Intervenção integrada autocuidado + motor"@pt-br ;
+    rdfs:label "Recomendação P005 nº1: Intervenção integrada autocuidado + motora fina"@pt-br ;
     tcc:baseadaEm inst:aval_P005_AC01,
         inst:aval_P005_AC03,
         inst:aval_P005_AC05,
@@ -1528,7 +1528,7 @@ inst:aval_P005_MO01 a tcc:AvaliacaoHabilidade ;
     tcc:pertenceA inst:pessoa_P005 .
 
 inst:con_integrado a tcc:ConhecimentoComposto ;
-    rdfs:label "Indica Intervenção integrada autocuidado + motor quando ≥ 2 conhecimentos requeridos atingem 30% (R5)"@pt-br ;
+    rdfs:label "Indica a intervenção integrada quando ≥ 2 conhecimentos requeridos atingem 30% (R5)"@pt-br ;
     tcc:limiarIndicacao 0.3 ;
     tcc:minimoRequeridos 2 ;
     tcc:podeIndicar inst:trat_integrado ;
@@ -2016,9 +2016,9 @@ inst:aval_P005_MO06 a tcc:AvaliacaoHabilidade ;
     tcc:pertenceA inst:pessoa_P005 .
 
 inst:trat_integrado a tcc:Tratamento ;
-    rdfs:label "Intervenção integrada autocuidado + motor"@pt-br ;
-    tcc:descricao "Programa multiprofissional que combina objetivos de autocuidado e de desenvolvimento motor." ;
-    tcc:nome "Intervenção integrada autocuidado + motor" .
+    rdfs:label "Intervenção integrada"@pt-br ;
+    tcc:descricao "Programa multiprofissional que combina os tratamentos específicos que atingiram o limiar (R5): autocuidado, motor grosso e/ou motor fino. O nome da recomendação especifica a combinação (ex.: motora grossa + fina)." ;
+    tcc:nome "Intervenção integrada" .
 
 inst:trat_motor_fino a tcc:Tratamento ;
     rdfs:label "Treino de habilidades motoras finas"@pt-br ;

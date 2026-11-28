@@ -101,7 +101,7 @@ digraph acompanhado_P003 {
   semind [label="Nenhuma Recomendação instanciada\n(nenhum tratamento atingiu 15%: sem indicação suficiente — R6)", fillcolor="#F3F4F6", shape=note];
   pessoa -> semind [style=dotted, arrowhead=none, constraint=false];
   { rank=same; pessoa; prontuario; }
-  naoind [shape=note, fillcolor="#F9FAFB", fontsize=9, label="Não indicados (sem Recomendação):\lTreino de habilidades de autocuidado: 0.0%\lTreino de habilidades motoras grossas: 0.0%\lTreino de habilidades motoras finas: 0.0%\lIntervenção integrada autocuidado + motor: R5 não satisfeita\l"];
+  naoind [shape=note, fillcolor="#F9FAFB", fontsize=9, label="Não indicados (sem Recomendação):\lTreino de habilidades de autocuidado: 0.0%\lTreino de habilidades motoras grossas: 0.0%\lTreino de habilidades motoras finas: 0.0%\lIntervenção integrada: R5 não satisfeita\l"];
   { rank=same; naoind; prontuario; }
   leg [shape=note, fillcolor="#FFFFFF", fontsize=9, label="Arestas coloridas Recomendação → Avaliação = baseadaEm\nCores das avaliações: vermelho = Baixo, amarelo = Moderado,\nverde = Alto, cinza = NaoAvaliado"];
   { rank=same; leg; prontuario; }

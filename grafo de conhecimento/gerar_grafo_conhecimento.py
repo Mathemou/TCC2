@@ -158,8 +158,10 @@ TRATAMENTOS = {
     motor.INTEGRADA: {
         "id": "trat_integrado", "conhecimento": "con_integrado",
         "especialista": "esp_TO",
-        "descricao": "Programa multiprofissional que combina objetivos de "
-                     "autocuidado e de desenvolvimento motor.",
+        "descricao": "Programa multiprofissional que combina os tratamentos "
+                     "específicos que atingiram o limiar (R5): autocuidado, "
+                     "motor grosso e/ou motor fino. O nome da recomendação "
+                     "especifica a combinação (ex.: motora grossa + fina).",
     },
 }
 assert set(TRATAMENTOS) == set(motor.TREATMENTS), "Tratamentos fora de sincronia com motor_regras.py"
@@ -463,7 +465,7 @@ def construir_abox(g: Graph) -> dict:
             g.add((k, TCC.limiarIndicacao, dec(motor.LIMIAR_INTEGRADA)))
             g.add((k, TCC.minimoRequeridos,
                    Literal(motor.MIN_TRATAMENTOS_INTEGRADA, datatype=XSD.integer)))
-            lbl(k, f"Indica {nome} quando ≥ {motor.MIN_TRATAMENTOS_INTEGRADA} "
+            lbl(k, f"Indica a {nome.lower()} quando ≥ {motor.MIN_TRATAMENTOS_INTEGRADA} "
                    f"conhecimentos requeridos atingem {motor.LIMIAR_INTEGRADA:.0%} (R5)")
         else:
             for skill in regra["skills"]:
@@ -532,7 +534,7 @@ def construir_abox(g: Graph) -> dict:
                         f"{r['score']:.1%} = {r['raw']:g}/{r['max']:g} (R3). "
                         f"Contribuições R1/R2: " + "; ".join(r["explanations"]) + ".")
             g.add((rec, TCC.justificativa, Literal(just)))
-            lbl(rec, f"Recomendação {pid} nº{pos}: {r['treatment']}")
+            lbl(rec, f"Recomendação {pid} nº{pos}: {motor.display_name(r)}")
     return resultados
 
 
@@ -786,7 +788,7 @@ def dot_acompanhado(pid: str, ranking) -> str:
                   f"\\npontuacao = {r['score']:.1%} ({regra})")
         L.append(f'  rec{pos} [label={q(rotulo)}, fillcolor="{COR["relator"]}", '
                  f'penwidth=2.2, color="{cor}"];')
-        L.append(f'  {t} [label={q("«Tratamento»\\n" + r["treatment"])}, fillcolor="{COR["kind"]}", '
+        L.append(f'  {t} [label={q("«Tratamento»\\n" + motor.display_name(r))}, fillcolor="{COR["kind"]}", '
                  f'color="{cor}", penwidth=2];')
         L.append(f'  {t} -> rec{pos} [dir=back, label="recomenda", color="{cor}", '
                  f'fontcolor="{cor}", penwidth=2];')
@@ -796,7 +798,7 @@ def dot_acompanhado(pid: str, ranking) -> str:
             L.append(f'  rec{pos} -> av_{NAME_TO_CODE[skill]} [color="{cor}", arrowsize=0.5, penwidth=0.9];')
     if nao:
         linhas = "\\l".join(
-            f"{r['treatment']}: " + (f"{r['score']:.1%}" if r["type"] != "integrado"
+            f"{motor.display_name(r)}: " + (f"{r['score']:.1%}" if r["type"] != "integrado"
                                      else "R5 não satisfeita") for r in nao)
         L.append(f'  naoind [shape=note, fillcolor="#F9FAFB", fontsize=9, '
                  f'label={q("Não indicados (sem Recomendação):\\l" + linhas + "\\l")}];')
@@ -883,7 +885,7 @@ def main() -> None:
                 status = f"{pos}º indicado, prioridade {prioridade_por_posicao(pos)}"
             else:
                 status = "não indicado"
-            linhas.append(f"  {r['treatment']:<45} motor={r['score']:6.1%}  "
+            linhas.append(f"  {motor.display_name(r):<55} motor={r['score']:6.1%}  "
                           f"sparql={s_q:6.1%}  {status:<30} {'OK' if ok else 'DIVERGE'}")
     linhas.append(f"\nDivergências: {divergencias}")
     print(f"Divergências SPARQL x motor: {divergencias}")

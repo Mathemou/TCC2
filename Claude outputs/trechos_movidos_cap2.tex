@@ -1,0 +1,88 @@
+% ==============================================================================
+% Trechos retirados do Capítulo 2 na revisão de 28/11/2026.
+% NÃO incluir este arquivo na monografia: ele só guarda o texto para ser
+% aproveitado nos Capítulos 3 (motor de regras) e 4 (protótipo).
+% Para cada trecho: origem no Cap. 2 -> destino sugerido.
+% ==============================================================================
+
+% ------------------------------------------------------------------------------
+% [1] Seção 2.1 (último parágrafo) -> REMOVIDO (duplicava a Introdução)
+% ------------------------------------------------------------------------------
+% "...a AMAES, que atende cerca de 1.000 acompanhados, com aproximadamente
+% 2.700 atendimentos mensais..."
+% ATENÇÃO: a Introdução diz 7.700 atendimentos mensais. Confirmar o número
+% correto na fonte (amaes2026 / labesSigamaes2026) e corrigir a Introdução.
+
+% ------------------------------------------------------------------------------
+% [2] Seção 2.2 (4º parágrafo) -> Cap. 3, seção "Habilidades e itens do IPO"
+% ------------------------------------------------------------------------------
+O formulário avalia 30 habilidades, nas quais foram agrupados os itens dessas duas áreas do IPO; apenas uma delas, \textit{Fio dental}, não tem item correspondente no inventário, e sua relação com outras habilidades é apenas funcional. As habilidades se organizam em dois \textbf{domínios}: o de autocuidado, com 10 habilidades, como \textit{Escovação} e \textit{Vestuário}, e o motor, com 20. Para equilibrar o número de habilidades associadas a cada área de intervenção específica, as habilidades motoras foram divididas em dois grupos de 10: motricidade grossa, como \textit{Subir e descer escadas} e \textit{Saltos}, e motricidade fina, como \textit{Preensão} e \textit{Uso de tesoura}. Quando aplicado às habilidades, o termo \textit{domínio} designa esses dois agrupamentos; os alvos da recomendação são chamados de \textit{áreas de intervenção}. Cada habilidade é classificada em um de três níveis de desempenho: independente, realiza com auxílio ou não realiza. Quando não há registro sobre uma habilidade, ela pode ser deixada sem avaliação e, nesse caso, não entra no cálculo.
+
+% ------------------------------------------------------------------------------
+% [3] Seção 2.2 (5º parágrafo) -> Cap. 3, seção "Relações entre habilidades"
+% ------------------------------------------------------------------------------
+Neste trabalho, essas dependências foram explicitadas pelo autor a partir do conteúdo dos itens e de sua sequência etária, e cada relação foi registrada na base de conhecimento com o tipo de evidência que a sustenta (o conteúdo dos itens, a sequência etária ou ambos, ou ainda um critério funcional, baseado apenas na natureza da tarefa) e uma justificativa textual. Na base de conhecimento, todas estão marcadas como pendentes de validação.
+
+% ------------------------------------------------------------------------------
+% [4] Seção 2.4 (último parágrafo) -> Cap. 4, seção da aba Avaliação
+% ------------------------------------------------------------------------------
+Os únicos dados de pessoas reais tratados pelo protótipo são os do questionário de usabilidade, respondido pelos participantes da avaliação: o perfil do participante, como terapeuta ocupacional, fisioterapeuta ou estudante; as respostas às dez afirmações da escala; as perguntas complementares sobre o formulário, que tratam da quantidade de perguntas e da cobertura das habilidades e não entram na pontuação; e, opcionalmente, uma identificação, sugestões de habilidades e comentários. Esses dados não se referem à saúde, mas a identificação é um dado pessoal. Por isso, seu preenchimento é opcional, e os registros são armazenados em arquivo CSV e, quando configurado, enviados por e-mail ao autor, apenas para a análise da avaliação.
+% Obs.: o texto original dizia "duas perguntas complementares"; o protótipo
+% tem três (A, B e C), sendo a terceira de texto livre. Ajustado acima.
+
+% ------------------------------------------------------------------------------
+% [5] Seção 2.5 (último parágrafo) -> Cap. 3, seções "Modelo conceitual" e
+%     "Áreas de intervenção"
+% ------------------------------------------------------------------------------
+Neste trabalho, a ontologia de domínio, fundamentada na UFO, abrange conceitos como Pessoa, Prontuário, Habilidade, Avaliação de Habilidade, Relação entre Habilidades, Tratamento, Especialista, Conhecimento, Recomendação e Inconsistência. O Conhecimento liga um especialista às áreas de intervenção que ele pode indicar e guarda o limiar de indicação; a intervenção integrada é representada por um conhecimento composto, que requer os conhecimentos das áreas específicas. No modelo, a classe Tratamento representa uma \textbf{área de intervenção}, e não uma terapia ou um serviço específico da AMAES, como Fonoaudiologia ou Terapia Ocupacional. O protótipo trabalha com quatro áreas: três específicas, o treino de habilidades de autocuidado, o treino de habilidades motoras grossas e o treino de habilidades motoras finas, e a intervenção integrada, que combina as anteriores quando as dificuldades não se concentram em uma única área específica. A correspondência entre essas áreas e os serviços oferecidos pela AMAES ainda deve ser validada com os profissionais da instituição.
+
+% ------------------------------------------------------------------------------
+% [6] Seção 2.6 (frase após a Figura 1) -> Cap. 3, "Modelo conceitual"
+%     (o Cap. 3 já diz isso ao descrever NivelHabilidade; basta conferir)
+% ------------------------------------------------------------------------------
+No grafo, os três níveis de desempenho do formulário são representados pelos valores \textit{Alto} (independente), \textit{Moderado} (realiza com auxílio) e \textit{Baixo} (não realiza), e as habilidades deixadas sem avaliação, pelo valor \textit{NaoAvaliado}.
+
+% ------------------------------------------------------------------------------
+% [7] Seção 2.6 (último parágrafo) -> Cap. 3, seção "Grafo de conhecimento"
+% ------------------------------------------------------------------------------
+Neste trabalho, o grafo de conhecimento não é a fonte primária do conhecimento. O mapeamento das habilidades para os itens do IPO e as relações entre habilidades ficam em tabelas CSV, e o catálogo das habilidades, sua associação às áreas de intervenção, os pesos e os limiares ficam no módulo de regras; é essa base que o motor de regras usa durante a execução do protótipo. O grafo é gerado a partir dela e dos dados de cinco acompanhados fictícios e cumpre três papéis: representar formalmente, com fundamentação na UFO, tanto a base de conhecimento quanto as avaliações, as recomendações e as inconsistências calculadas pelo motor para esses acompanhados; permitir uma verificação cruzada do motor, em que consultas SPARQL recalculam sobre o grafo as pontuações e as inconsistências e os resultados são comparados com os do motor; e permitir validar, com SHACL, tanto a estrutura da base de conhecimento quanto a coerência dos dados de cada acompanhado.
+
+% ------------------------------------------------------------------------------
+% [8] Seção 2.7.1 (3º parágrafo) -> Cap. 3, "Visão geral" ou "Base de
+%     conhecimento" (como o trabalho mitiga as limitações de SBR)
+% ------------------------------------------------------------------------------
+Neste trabalho, essas limitações são mitigadas de duas formas. Primeiro, as regras operam sobre um conjunto delimitado de 30 habilidades. Segundo, o conhecimento do domínio fica separado das funções que aplicam as regras: o mapeamento das habilidades para os itens do IPO e as relações entre habilidades ficam em tabelas editáveis sem programação, enquanto o catálogo das habilidades, a associação de cada habilidade às áreas de intervenção, os pesos e os limiares são declarados à parte, no início do módulo de regras. Essa segunda parte, no entanto, só pode ser alterada editando o código.
+
+% ------------------------------------------------------------------------------
+% [9] Seção 2.7.1 (último parágrafo, final) -> Cap. 3, "Indicação e ordenação"
+% ------------------------------------------------------------------------------
+É essa combinação, de regras ponderadas aplicadas sobre um grafo de habilidades e áreas de intervenção, que este trabalho adota para a recomendação, com limiares configuráveis que definem quando uma área é indicada. Uma das áreas, a intervenção integrada, não é pontuada por habilidade: ela é indicada quando um número mínimo de áreas específicas, por padrão duas, quaisquer que sejam, atinge um limiar próprio, o que sinaliza que as dificuldades não se concentram em uma única área.
+
+% ------------------------------------------------------------------------------
+% [10] Seção 2.7.2 (2º parágrafo, final) -> Cap. 3, "Grafo de conhecimento"
+%      (verificação por SPARQL e SHACL)
+% ------------------------------------------------------------------------------
+Neste trabalho, as inconsistências nas avaliações de um acompanhado são detectadas pelo motor de regras e registradas no grafo, e sua conferência é feita de duas formas: consultas SPARQL recalculam as inconsistências sobre o grafo e as comparam com as do motor, e \textit{shapes} SHACL verificam que toda violação de pré-requisito ou de composição tem uma inconsistência registrada e que cada inconsistência registrada corresponde às respostas e à severidade previstas. As \textit{shapes} verificam ainda a estrutura da base de conhecimento, como a exigência de que um pré-requisito não apareça no IPO em faixa etária posterior à da habilidade que depende dele, e as recomendações, como o respeito aos limiares de indicação.
+
+% ------------------------------------------------------------------------------
+% [11] Seção 2.7.2 (último parágrafo, final) -> Cap. 3, "Detecção de
+%      inconsistências" (vira a especificação da regra R7)
+% ------------------------------------------------------------------------------
+Um alerta é gerado quando a habilidade de destino está registrada como independente e a habilidade de base, não; habilidades deixadas sem avaliação não são verificadas. A severidade depende da resposta registrada para a habilidade de base: é \textbf{alta} quando ela não é realizada e \textbf{moderada} quando é realizada com auxílio. No grafo de conhecimento, a habilidade de base corresponde à propriedade \texttt{tcc:origem}. Os alertas são apresentados ainda durante o preenchimento do formulário, com a relação que as originou, os itens do IPO envolvidos e a justificativa da relação.
+
+% ------------------------------------------------------------------------------
+% [12] Seção 2.9 -> Cap. 4 (implementação do protótipo)
+% ------------------------------------------------------------------------------
+% (Streamlit) No protótipo, ele implementa o formulário de classificação, a
+exibição dos alertas de inconsistência e das áreas de intervenção recomendadas com suas justificativas, o ajuste dos parâmetros de indicação (os dois limiares e o número mínimo de áreas específicas para a intervenção integrada), a visualização do grafo do acompanhado e o questionário SUS.
+
+% (NetworkX) No protótipo, é usado para montar o grafo dirigido do formulário do
+acompanhado. Nesse grafo, o acompanhado se liga aos domínios de autocuidado e motor, e cada domínio, às suas habilidades, coloridas conforme a resposta registrada ou em cinza quando deixadas sem avaliação. Quando alguma área é indicada, as habilidades se ligam à área de intervenção mais bem colocada, destacando as que contribuíram para sua pontuação, e as inconsistências aparecem como arestas adicionais entre as habilidades envolvidas.
+
+% (RDFLib/pySHACL) As duas são usadas no gerador do grafo de conhecimento, que
+instancia a ontologia em gUFO com os dados do motor de regras, valida o resultado com SHACL e confere por SPARQL se as pontuações e as inconsistências calculadas pelo grafo coincidem com as do motor.
+
+% (CSV) Detalhe da divisão da base:
+A base de conhecimento editável, com o mapeamento das habilidades para os itens do IPO e as relações entre habilidades, com a evidência e a justificativa de cada uma, é mantida em arquivos CSV. Os demais elementos do conhecimento (o catálogo das 30 habilidades, a associação de cada habilidade às áreas de intervenção, os pesos e os limiares padrão) ficam declarados no módulo de regras, que é o mesmo usado pelo protótipo e pelo gerador do grafo de conhecimento. Incluir uma nova habilidade, portanto, exige alterar esse módulo, além das tabelas. Os limiares e o número mínimo de áreas para a intervenção integrada podem ainda ser ajustados na própria interface, durante a sessão, sem alterar a base de conhecimento.
+
+% (smtplib) ...com o arquivo CSV das avaliações em anexo.

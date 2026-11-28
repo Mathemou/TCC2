@@ -21,6 +21,9 @@ R5  A intervenção integrada é indicada somente quando pelo menos
     MIN_TRATAMENTOS_INTEGRADA tratamentos específicos atingem LIMIAR_INTEGRADA.
     Sua pontuação é a MENOR entre essas pontuações e, quando indicada, ela é
     apresentada em 1º lugar, pois engloba os tratamentos específicos.
+    O nome exibido especifica os tratamentos combinados, por exemplo
+    "Intervenção integrada motora grossa + fina" ou "Intervenção integrada
+    autocuidado + motora fina" (ver integrated_label()).
 R6  Tratamentos específicos abaixo de LIMIAR_MINIMO não são indicados.
     Se nenhum tratamento for indicado: "sem indicação suficiente".
 R7  INCONSISTÊNCIAS (apenas alertam; não alteram a pontuação):
@@ -113,7 +116,9 @@ STATUS_WEIGHT = {
 # Os nomes são exemplos do protótipo; substituir pelos tratamentos reais
 # da AMAES, validados pelas orientadoras/profissionais.
 # ---------------------------------------------------------------------
-INTEGRADA = "Intervenção integrada autocuidado + motor"
+# Nome genérico (chave interna). O nome exibido de uma intervenção integrada
+# indicada especifica a combinação: ver integrated_label() e display_name().
+INTEGRADA = "Intervenção integrada"
 
 TREATMENTS = {
     "Treino de habilidades de autocuidado": {
@@ -153,6 +158,38 @@ TREATMENTS = {
     },
 }
 SPECIFIC_TREATMENTS = [t for t, d in TREATMENTS.items() if d["type"] == "especifico"]
+
+TRAT_AUTOCUIDADO = "Treino de habilidades de autocuidado"
+TRAT_MOTOR_GROSSO = "Treino de habilidades motoras grossas"
+TRAT_MOTOR_FINO = "Treino de habilidades motoras finas"
+
+
+def integrated_label(combined):
+    """Nome da intervenção integrada conforme os tratamentos combinados.
+
+    motora grossa + motora fina      -> "Intervenção integrada motora grossa + fina"
+    autocuidado + motora fina        -> "Intervenção integrada autocuidado + motora fina"
+    autocuidado + motora grossa      -> "Intervenção integrada autocuidado + motora grossa"
+    autocuidado + grossa + fina      -> "Intervenção integrada autocuidado + motora grossa + fina"
+    """
+    combined = set(combined)
+    parts = []
+    if TRAT_AUTOCUIDADO in combined:
+        parts.append("autocuidado")
+    grossa = TRAT_MOTOR_GROSSO in combined
+    fina = TRAT_MOTOR_FINO in combined
+    if grossa and fina:
+        parts.append("motora grossa + fina")
+    elif grossa:
+        parts.append("motora grossa")
+    elif fina:
+        parts.append("motora fina")
+    return f"{INTEGRADA} {' + '.join(parts)}" if parts else INTEGRADA
+
+
+def display_name(result):
+    """Nome a exibir para um resultado de calculate_recommendations()."""
+    return result.get("label", result["treatment"])
 
 # ---------------------------------------------------------------------
 # Relações entre habilidades (base_conhecimento/*.csv)
@@ -324,6 +361,8 @@ def _score_integrated(treatment, specific_results,
                if r["treatment"] in combines and r["score"] >= limiar_integrada]
     indicated = len(passing) >= min_tratamentos
     score = min(r["score"] for r in passing) if indicated else 0.0
+    label = (integrated_label(r["treatment"] for r in passing)
+             if indicated else treatment)
     contributions = defaultdict(float)
     explanations = []
     for r in passing:
@@ -340,6 +379,7 @@ def _score_integrated(treatment, specific_results,
         )
     return {
         "treatment": treatment,
+        "label": label,
         "type": "integrado",
         "score": round(score, 4),
         "raw": None,
@@ -464,7 +504,8 @@ R4 — cada ponto é rastreável até uma resposta do formulário.
 
 R5 — a intervenção integrada é indicada quando ≥ {min_tratamentos_integrada} tratamentos
      específicos atingem {limiar_integrada:.0%}; sua pontuação é a menor delas
-     e ela é apresentada em 1º lugar.
+     e ela é apresentada em 1º lugar. O nome indica a combinação
+     (ex.: "motora grossa + fina", "autocuidado + motora fina").
 
 R6 — tratamentos abaixo de {limiar_minimo:.0%} não são indicados; sem nenhum
      indicado, o resultado é "sem indicação suficiente".

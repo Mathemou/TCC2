@@ -17,7 +17,7 @@ digraph conhecimento {
   esp_TO -> con_motor_fino [label="aplica"];
   con_motor_fino -> trat_motor_fino [label="podeIndicar", color="#166534", penwidth=1.6];
   con_integrado [label="«ConhecimentoComposto»\ncon_integrado\nrequer ≥ 2 com ≥ 30% (R5)", fillcolor="#9CF59C"];
-  trat_integrado [label="«Tratamento»\nIntervenção integrada autocuidado + motor", fillcolor="#FF9AA2", penwidth=2];
+  trat_integrado [label="«Tratamento»\nIntervenção integrada", fillcolor="#FF9AA2", penwidth=2];
   esp_TO -> con_integrado [label="aplica"];
   con_integrado -> trat_integrado [label="podeIndicar", color="#166534", penwidth=1.6];
   con_integrado -> con_autocuidado [label="requer", color="#7C3AED", fontcolor="#7C3AED", penwidth=1.6];

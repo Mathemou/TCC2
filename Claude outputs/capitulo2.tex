@@ -1,0 +1,245 @@
+% ==============================================================================
+% PG - Matheus Santos de Moura
+% Capítulo 2 - Referencial Teórico e Tecnologias Utilizadas
+% ==============================================================================
+% Revisão de 28/11/2026. Descrições da proposta e do protótipo foram movidas
+% para os Capítulos 3 e 4 (ver trechos_movidos_cap2.tex). Este capítulo
+% referencia labels dos novos Capítulos 3 (sec-motor) e 4 (sec-prototipo).
+% ==============================================================================
+\chapter{Referencial Teórico e Tecnologias Utilizadas}
+\label{sec-referencial}
+
+Este capítulo apresenta os fundamentos teóricos e as tecnologias em que o trabalho se apoia. A Seção~\ref{sec-ref-tea} caracteriza o Transtorno do Espectro Autista e os domínios do desenvolvimento tratados pelo sistema. A Seção~\ref{sec-ref-ipo} descreve o Inventário Portage Operacionalizado, adotado pela AMAES como padrão nos relatos de evolução. A Seção~\ref{sec-ref-sad} trata dos Sistemas de Apoio à Decisão Clínica e da explicabilidade, e a Seção~\ref{sec-ref-lgpd}, da proteção de dados de saúde. As Seções~\ref{sec-ref-ontologias} e~\ref{sec-ref-grafos} apresentam ontologias e grafos de conhecimento, usados para representar formalmente o domínio e verificar os resultados do motor de regras. A Seção~\ref{sec-ref-regras} discute sistemas baseados em regras e a detecção de inconsistências, os dois mecanismos de raciocínio do sistema proposto. A Seção~\ref{sec-ref-sus} aborda a avaliação de usabilidade com a \textit{System Usability Scale}. Por fim, a Seção~\ref{sec-ref-tecnologias} apresenta as tecnologias utilizadas. A aplicação desses conceitos no sistema proposto é descrita no Capítulo~\ref{sec-motor}, e o protótipo e a avaliação, no Capítulo~\ref{sec-prototipo}.
+
+
+%%% Início de seção. %%%
+\section{Transtorno do Espectro Autista}
+\label{sec-ref-tea}
+
+O Transtorno do Espectro Autista (TEA) é um transtorno do neurodesenvolvimento caracterizado por déficits persistentes na comunicação e na interação social, associados a padrões restritos e repetitivos de comportamento, interesses ou atividades \cite{apa2014dsm5}. Os sintomas surgem no início do desenvolvimento e variam muito de uma pessoa para outra. Por isso, o manual diagnóstico organiza o transtorno como um espectro e classifica a gravidade conforme o nível de suporte necessário \cite{apa2014dsm5, lord2018autism}.
+
+A identificação do TEA tem crescido nas últimas décadas. Nos Estados Unidos, a rede de monitoramento do \textit{Centers for Disease Control and Prevention} estimou que, em 2022, cerca de 1 em cada 31 crianças de 8 anos tinha diagnóstico de TEA, aumento que os autores associam, em boa parte, à melhoria da identificação precoce \cite{shaw2025prevalence}. No Brasil, a Lei n.º 12.764/2012 instituiu a Política Nacional de Proteção dos Direitos da Pessoa com TEA e passou a considerar a pessoa com TEA, para todos os efeitos legais, pessoa com deficiência, o que lhe garante, entre outros direitos, o acesso a atendimento multiprofissional \cite{brasil2012lei12764}.
+
+Além das características centrais do transtorno, dois domínios do desenvolvimento são particularmente relevantes para este trabalho. O primeiro é o das \textbf{habilidades de autocuidado}, ou de vida diária, como alimentação, higiene e vestuário. Crianças e adolescentes com TEA tendem a apresentar comportamento adaptativo abaixo do de seus pares com desenvolvimento típico \cite{xavier2024comportamento}, e estudos longitudinais mostram que o desempenho nas habilidades de vida diária fica abaixo do esperado para a idade e até para o nível cognitivo, o que faz delas um alvo específico de intervenção \cite{bal2015dailyliving}. A Terapia Ocupacional tem papel central na promoção dessa autonomia \cite{diaz2026autocuidado}. O segundo é o do \textbf{desenvolvimento motor}: revisões da literatura e uma meta-análise com dezenas de estudos encontraram déficits motores amplos e consistentes em pessoas com TEA, que abrangem marcha, equilíbrio, coordenação e movimentos dos membros superiores \cite{fournier2010motor, catelli2016aspectos}. Os dois domínios estão diretamente ligados à autonomia nas atividades cotidianas, e é sobre eles que o sistema proposto atua.
+
+Como o perfil de cada pessoa com TEA é único, as intervenções precisam ser planejadas individualmente e, em geral, envolvem profissionais de diferentes especialidades \cite{lord2018autism, brasil2015linhaCuidadoTEA}. É esse o modelo de atendimento da AMAES, apresentado na introdução deste trabalho. Nesse cenário, decidir em quais áreas concentrar a intervenção exige cruzar o desempenho do acompanhado em muitas habilidades, e a qualidade dessa decisão depende da qualidade dos registros que a sustentam.
+
+
+%%% Início de seção. %%%
+\section{Avaliação do Desenvolvimento: Guia Portage e IPO}
+\label{sec-ref-ipo}
+
+O \textit{Portage Guide to Early Education} foi desenvolvido nos Estados Unidos, na década de 1970, como parte de um programa de atendimento domiciliar a crianças com necessidades especiais \cite{bluma1976portage}. Seu guia curricular reúne 580 comportamentos esperados entre 0 e 6 anos, organizados por faixa etária em seis áreas: estimulação infantil, socialização, linguagem, cognição, autocuidados e desenvolvimento motor \cite{aiello2021opi}. A área de estimulação infantil, com 45 itens, é voltada a bebês de 0 a 4 meses \cite{quintao2023ipo}.
+
+No Brasil, \citeonline{williams2001manual} adaptaram o guia e o transformaram no Inventário Portage Operacionalizado (IPO), um instrumento de avaliação sistemática do desenvolvimento infantil. A principal contribuição da adaptação foi \textbf{operacionalizar} cada item, especificando o material a ser usado, a condição de aplicação, a resposta esperada da criança e o critério para considerá-la presente \cite{quintao2023ipo}. Com isso, a avaliação deixa de depender apenas da interpretação de quem a aplica e passa a seguir critérios explícitos, o que favorece sua repetição e a comparação ao longo do tempo.
+
+O IPO é amplamente utilizado no Brasil. Uma revisão sistemática identificou dezenas de estudos que o empregaram, com crianças de desenvolvimento típico e com diferentes síndromes e condições de risco \cite{aiello2021opi}. O instrumento serve tanto para avaliar quanto para planejar a intervenção, já que os comportamentos ainda não adquiridos apontam objetivos de ensino para a criança \cite{williams2001manual, quintao2023ipo}. Na AMAES, os terapeutas são orientados a usar o IPO como padrão na escrita dos relatos de evolução.
+
+Cada item do IPO é identificado pela área e por um número, e pertence a uma faixa etária. Neste trabalho, adota-se a notação ``A-36 (2-3)'' para o item 36 da área de autocuidados, da faixa de 2 a 3 anos, e ``M-32 (0-1)'' para o item 32 do desenvolvimento motor, da faixa de 0 a 1 ano. O sistema proposto utiliza apenas os itens dessas duas áreas, agrupados nas habilidades descritas no Capítulo~\ref{sec-motor}.
+
+Um aspecto do IPO é central para este trabalho: o inventário ordena os comportamentos por faixa etária, mas não declara explicitamente quais habilidades dependem de quais. Essa dependência existe na prática clínica (não se espera, por exemplo, que uma criança escove os dentes sozinha antes de conseguir segurar objetos com os dedos), mas fica implícita na experiência dos profissionais. Para torná-la utilizável por um sistema, é preciso explicitá-la a partir do conteúdo dos itens e de sua sequência etária. A sequência etária, porém, não prova dependência por si só: o fato de um comportamento ser esperado mais cedo não significa que ele seja condição para outro, esperado mais tarde. Relações derivadas dessa forma devem, portanto, ser tratadas como hipóteses de modelagem, a serem validadas por profissionais.
+
+Neste trabalho, cada relação liga uma habilidade de origem, chamada aqui de \textbf{habilidade de base}, a uma habilidade de destino, e pertence a um de três tipos:
+
+\begin{itemize}
+\item \textbf{pré-requisito}: não se espera que a habilidade de destino seja realizada de forma independente enquanto a de base não estiver adquirida, como ocorre com \textit{Preensão} em relação a \textit{Escovação};
+\item \textbf{composição}: a habilidade de base é uma das partes que compõem a de destino, de modo que realizar a de destino inclui realizar a de base, como ocorre com \textit{Manuseio de ajustes} em relação a \textit{Vestuário};
+\item \textbf{facilitação}: a habilidade de base favorece a aquisição da de destino, mas não é condição para ela.
+\end{itemize}
+
+Os dois primeiros tipos exprimem necessidade, e o terceiro, apenas influência. Essa distinção define quais relações podem gerar alertas de inconsistência (Seção~\ref{sec-ref-regras-inconsistencias}). Uma vez formalizadas, as relações permitem tanto propagar evidências entre habilidades na recomendação quanto identificar avaliações contraditórias.
+
+
+%%% Início de seção. %%%
+\section{Sistemas de Apoio à Decisão Clínica e Explicabilidade}
+\label{sec-ref-sad}
+
+Um Sistema de Apoio à Decisão Clínica (SADC) é um sistema computacional que auxilia profissionais de saúde na tomada de decisão, comparando as características de um paciente com uma base de conhecimento para gerar avaliações ou recomendações específicas para aquele caso \cite{sutton2020cdss}. Esses sistemas são usados desde a década de 1970 e hoje costumam estar integrados aos prontuários eletrônicos \cite{sutton2020cdss, semedo2025suporte}.
+
+Os SADC são comumente divididos em dois grupos \cite{sutton2020cdss}. Os \textbf{baseados em conhecimento} usam regras, em geral do tipo ``se--então'', construídas a partir da literatura, de diretrizes ou da experiência de especialistas. O exemplo clássico é o MYCIN, desenvolvido na década de 1970 para apoiar a escolha de antibióticos a partir de centenas de regras de produção \cite{buchanan1984mycin}. Os \textbf{não baseados em conhecimento} usam aprendizado de máquina para encontrar padrões nos dados, sem regras explícitas. Estes podem alcançar bom desempenho, mas exigem grandes volumes de dados rotulados e tendem a ser opacos quanto aos motivos de cada resultado.
+
+Entre as funções de um SADC, \citeonline{sutton2020cdss} destacam a segurança do paciente, o apoio ao diagnóstico e ao manejo clínico e a \textbf{melhoria da documentação}. Entre os riscos, os autores apontam os dados e a documentação de baixa qualidade, que comprometem tudo o que o sistema faz a partir deles, e a chamada \textbf{fadiga de alertas}, em que o excesso de avisos leva os profissionais a ignorá-los. Para mitigar a fadiga, recomendam priorizar os alertas de maior importância e ajustá-los à gravidade de cada situação \cite{sutton2020cdss}.
+
+A explicabilidade ganhou centralidade com a disseminação da Inteligência Artificial na saúde. Revisões sobre Inteligência Artificial explicável na área médica mostram que a falta de transparência é uma das principais barreiras para a adoção desses sistemas, porque o profissional precisa entender um resultado para confiar nele e assumir a responsabilidade pela decisão \cite{tjoa2021xaiMedical, bortolini2024inexplicabilidade}. \citeonline{amann2020explainability} analisam o tema sob as perspectivas tecnológica, jurídica, médica e do paciente e concluem que omitir a explicabilidade em SADC ameaça valores éticos centrais da medicina. \citeonline{rudin2019stop} distingue os modelos \textbf{interpretáveis por construção}, cujo funcionamento pode ser compreendido diretamente, das explicações \textbf{posteriores}, produzidas para modelos do tipo caixa-preta depois de treinados, e defende que, em decisões de alto impacto, os primeiros devem ser preferidos, pois as explicações posteriores nem sempre são fiéis ao que o modelo de fato faz.
+
+Em um sistema baseado em conhecimento, a explicabilidade é inerente: cada resultado pode ser rastreado até as regras e os dados que o originaram, e as próprias regras podem ser lidas, discutidas e corrigidas pelos especialistas \cite{bortolini2024inexplicabilidade, semedo2025suporte}. Essa propriedade vale tanto para uma recomendação (``esta área de intervenção foi indicada porque estas habilidades apresentam dificuldade'') quanto para um alerta (``estas duas respostas se contradizem por causa desta relação entre habilidades''). Por isso, este trabalho adota uma abordagem simbólica, fundamentada nas seções seguintes e detalhada no Capítulo~\ref{sec-motor}.
+
+
+%%% Início de seção. %%%
+\section{Proteção de Dados de Saúde}
+\label{sec-ref-lgpd}
+
+A Lei Geral de Proteção de Dados Pessoais (LGPD), Lei n.º 13.709/2018, classifica os dados referentes à saúde como \textbf{dados pessoais sensíveis}, sujeitos a hipóteses de tratamento mais restritas que os demais dados pessoais \cite{brasil2018lgpd}. A lei também estabelece que dados anonimizados, isto é, que não permitem identificar o titular por meios técnicos razoáveis, não são considerados dados pessoais, salvo quando o processo de anonimização puder ser revertido \cite{brasil2018lgpd, anpd2023anonimizacao}. Na área da saúde, a adequação à LGPD envolve, entre outros desafios, controlar o acesso aos prontuários e limitar o uso dos dados à finalidade para a qual foram coletados \cite{correa2025lgpd}.
+
+Essas restrições pesam diretamente sobre abordagens que dependem de grandes volumes de prontuários reais, como o treinamento de modelos de aprendizado de máquina. Neste trabalho, o sistema opera sobre a classificação estruturada das habilidades, e o grafo de conhecimento e os casos de teste usam exclusivamente acompanhados fictícios. O tratamento dos dados do questionário de usabilidade, os únicos dados de pessoas reais coletados pelo protótipo, é descrito no Capítulo~\ref{sec-prototipo}.
+
+
+%%% Início de seção. %%%
+\section{Ontologias e Modelagem Conceitual}
+\label{sec-ref-ontologias}
+
+Em Ciência da Computação, uma ontologia é uma especificação explícita de uma conceitualização \cite{gruber1993translation}, isto é, uma descrição dos conceitos de um domínio e das relações entre eles. \citeonline{studer1998knowledge} complementam a definição destacando que essa especificação deve ser formal, para poder ser processada por máquinas, e compartilhada, por representar um entendimento consensual de uma comunidade. \citeonline{guarino1998formal} classifica as ontologias pelo nível de generalidade: ontologias de topo, ou de fundamentação, descrevem conceitos muito gerais, como objeto, evento e relação, independentes de domínio; ontologias de domínio e de tarefa especializam esses conceitos para uma área ou atividade; e ontologias de aplicação descrevem o vocabulário de um sistema específico.
+
+As ontologias de fundamentação servem de base para a modelagem conceitual. A \textit{Unified Foundational Ontology} (UFO) reúne teorias da ontologia formal, da filosofia, das ciências cognitivas e da linguística, com o objetivo de oferecer fundamentos para os principais construtos de modelagem conceitual \cite{guizzardi2005ontological, guizzardi2022ufo}. A UFO distingue, entre outros, os \textbf{tipos} que dão identidade aos indivíduos (\textit{kinds}), suas especializações (\textit{subkinds}), os papéis que eles desempenham em certos contextos (\textit{roles}), as fases pelas quais passam (\textit{phases}) e os \textbf{relatores} (\textit{relators}), entidades que existem em função de outras e que fundamentam relações entre elas, como um contrato entre duas partes.
+
+O OntoUML é uma linguagem de modelagem conceitual que estende a UML com estereótipos derivados da UFO, como \guillemotleft kind\guillemotright, \guillemotleft role\guillemotright{} e \guillemotleft relator\guillemotright{} \cite{guizzardi2005ontological, guizzardi2018ontouml2}. Cada estereótipo carrega restrições ontológicas: um \guillemotleft role\guillemotright, por exemplo, precisa especializar um tipo que lhe forneça identidade. Essas restrições ajudam a evitar erros de modelagem que passariam despercebidos em um diagrama UML comum. A linguagem Tonto permite escrever modelos OntoUML em forma textual, o que facilita o versionamento e a validação automática das restrições por ferramentas de linha de comando \cite{coutinho2024tonto}.
+
+Para que um modelo conceitual seja usado por sistemas, ele precisa ser implementado em uma linguagem computacional. O gUFO é uma implementação leve da UFO em OWL 2 DL, adequada a aplicações da Web Semântica: as classes e relações do modelo OntoUML são declaradas como especializações das classes do gUFO, e as instâncias do domínio passam a carregar essa fundamentação ontológica \cite{almeida2019gufo}. Neste trabalho, o domínio foi modelado em OntoUML, na linguagem Tonto, e implementado em gUFO; o modelo resultante é apresentado no Capítulo~\ref{sec-motor}.
+
+
+%%% Início de seção. %%%
+\section{Grafos de Conhecimento: RDF, SPARQL e SHACL}
+\label{sec-ref-grafos}
+
+Um grafo de conhecimento é um grafo de dados destinado a acumular e transmitir conhecimento sobre o mundo real, em que os nós representam entidades de interesse e as arestas representam relações entre elas \cite{hogan2021knowledge}. Diferentemente de um banco de dados relacional, a estrutura em grafo permite acrescentar novos tipos de entidade e de relação sem reestruturar o esquema, e a combinação com ontologias permite dar significado formal aos dados \cite{hogan2021knowledge}.
+
+O padrão mais usado para representar grafos de conhecimento é o \textit{Resource Description Framework} (RDF), recomendação do W3C. No RDF, toda informação é expressa como uma tripla \textit{sujeito--predicado--objeto}: o sujeito é um IRI ou um nó em branco, isto é, um recurso sem identificador global; o predicado é sempre um IRI; e o objeto pode ser um IRI, um nó em branco ou um valor literal \cite{w3c2014rdf}. Um conjunto de triplas forma um grafo dirigido e rotulado. O vocabulário RDF Schema (RDFS) acrescenta noções de classe, subclasse e propriedade \cite{w3c2014rdfs}, e a \textit{Web Ontology Language} (OWL 2) permite axiomas mais expressivos, como restrições de cardinalidade e disjunção entre classes \cite{w3c2012owl}.
+
+A Figura~\ref{fig-ref-turtle} ilustra, na sintaxe Turtle, um trecho simplificado do grafo deste trabalho: uma habilidade com seus itens do IPO, uma relação de pré-requisito entre duas habilidades e a avaliação de uma delas para um acompanhado fictício. Cada linha corresponde a uma ou mais triplas que compartilham o mesmo sujeito.
+
+\begin{figure}[htbp]
+\centering
+\footnotesize
+\begin{verbatim}
+@prefix tcc:  <http://example.org/sigamaes/ontologia#> .
+@prefix inst: <http://example.org/sigamaes/instancias#> .
+
+inst:hab_AC02 a tcc:HigieneBucal ;
+    tcc:nome    "Escovação" ;
+    tcc:itemIPO "A-36 (2-3)", "A-63 (3-4)", "A-84 (4-5)" .
+
+inst:rel_PR01 a tcc:PreRequisito ;
+    tcc:origem       inst:hab_MO06 ;      # Preensão
+    tcc:destino      inst:hab_AC02 ;      # Escovação
+    tcc:pesoIndireto 0.5 .
+
+inst:aval_P005_AC02 a tcc:AvaliacaoHabilidade ;
+    tcc:avalia     inst:hab_AC02 ;
+    tcc:nivel      "Alto" ;               # Independente
+    tcc:pertenceA  inst:pessoa_P005 .
+\end{verbatim}
+\caption{Trecho simplificado do grafo de conhecimento em sintaxe Turtle (elaborado pelo autor).}
+\label{fig-ref-turtle}
+\end{figure}
+
+Para consultar grafos RDF, o W3C define a linguagem SPARQL, que permite buscar padrões de triplas, filtrar, agregar e ordenar resultados, de forma análoga ao SQL em bancos relacionais \cite{w3c2013sparql}. Uma consulta SPARQL pode, por exemplo, somar valores associados a todos os nós ligados a um mesmo recurso ou listar os pares de nós que satisfazem um padrão de relação.
+
+Um ponto importante para a verificação dos dados é a diferença entre \textbf{inferir} e \textbf{validar}. A OWL adota a hipótese de mundo aberto: a ausência de uma informação não significa que ela seja falsa, apenas que é desconhecida. Isso é adequado para deduzir conhecimento novo, mas não para verificar se os dados obedecem a regras do domínio \cite{w3c2012owl, hogan2021knowledge}. Para essa finalidade, o W3C definiu a \textit{Shapes Constraint Language} (SHACL), na qual se descrevem \textit{shapes}, isto é, condições que os nós do grafo devem satisfazer, como cardinalidades, tipos de valor ou consultas SPARQL que não devem retornar resultados \cite{knublauch2017shacl}. Um validador SHACL percorre o grafo e produz um relatório com cada violação encontrada e a mensagem associada. A Figura~\ref{fig-ref-shacl} reproduz, de forma simplificada, uma \textit{shape} do trabalho, que exige que toda relação entre habilidades tenha exatamente uma habilidade de origem e uma de destino, diferentes entre si.
+
+\begin{figure}[htbp]
+\centering
+\footnotesize
+\begin{verbatim}
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix tcc: <http://example.org/sigamaes/ontologia#> .
+@prefix shp: <http://example.org/sigamaes/shapes#> .
+
+shp:RelacaoHabilidade a sh:NodeShape ;
+    sh:targetClass tcc:RelacaoHabilidade ;
+    sh:property [ sh:path tcc:origem ;
+                  sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:class tcc:Habilidade ] ;
+    sh:property [ sh:path tcc:destino ;
+                  sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:class tcc:Habilidade ;
+                  sh:disjoint tcc:origem ] .
+\end{verbatim}
+\caption{Trecho simplificado das \textit{shapes} SHACL do trabalho (elaborado pelo autor).}
+\label{fig-ref-shacl}
+\end{figure}
+
+SPARQL e SHACL são, portanto, complementares: a primeira permite recalcular resultados a partir do conteúdo do grafo, e a segunda, verificar se esse conteúdo respeita as restrições do modelo. O Capítulo~\ref{sec-motor} descreve como o grafo deste trabalho é gerado e como essas duas tecnologias são usadas para verificar os resultados do motor de regras.
+
+
+%%% Início de seção. %%%
+\section{Sistemas Baseados em Regras e Detecção de Inconsistências}
+\label{sec-ref-regras}
+
+Esta seção trata dos dois mecanismos de raciocínio do sistema proposto: a recomendação de áreas de intervenção, implementada como um sistema baseado em regras sobre as habilidades e as relações entre elas, e a detecção de inconsistências nas avaliações.
+
+\subsection{Sistemas baseados em regras}
+\label{sec-ref-regras-sbr}
+
+Um sistema baseado em regras representa o conhecimento como um conjunto de regras de produção, na forma ``se \textit{condição}, então \textit{ação} ou \textit{conclusão}'' \cite{hayesroth1985rule}. Sua arquitetura clássica separa a \textbf{base de conhecimento}, que contém as regras e os fatos do domínio, do \textbf{motor de inferência}, que decide quais regras se aplicam aos fatos de um caso e combina seus resultados \cite{hayesroth1985rule, russell2022ai}. No encadeamento para frente, o motor parte dos fatos conhecidos, como as respostas de um formulário, e aplica as regras até chegar às conclusões, como as áreas de intervenção indicadas \cite{russell2022ai}.
+
+Essa separação traz vantagens importantes para o apoio à decisão em saúde. Como o conhecimento fica explícito, os especialistas podem inspecioná-lo e corrigi-lo sem alterar o código do motor; e como cada conclusão resulta da aplicação de regras identificáveis, o sistema pode explicar como chegou a ela \cite{buchanan1984mycin, hayesroth1985rule}. O MYCIN já oferecia esse tipo de explicação, respondendo ao usuário por que fazia uma pergunta e como havia chegado a uma conclusão \cite{buchanan1984mycin}.
+
+As limitações também são conhecidas. A principal é o chamado gargalo da aquisição de conhecimento: as regras precisam ser elicitadas de especialistas, o que é trabalhoso, e tendem a se tornar difíceis de manter à medida que crescem \cite{hayesroth1985rule, russell2022ai}. Além disso, sistemas baseados em regras costumam ser frágeis diante de situações não previstas. Delimitar o domínio de aplicação e manter o conhecimento em estruturas editáveis, separadas do código que aplica as regras, são formas usuais de reduzir essas limitações; o Capítulo~\ref{sec-motor} descreve como elas foram adotadas neste trabalho.
+
+Sistemas baseados em regras podem também raciocinar sobre grafos \cite{hogan2021knowledge}. Quando o conhecimento está estruturado como um grafo, uma regra pode percorrer suas arestas e propagar uma conclusão de um nó para outro. Em um grafo de habilidades, por exemplo, uma dificuldade em uma habilidade pode contribuir para a pontuação de uma área de intervenção não apenas diretamente, quando a área trabalha aquela habilidade, mas também indiretamente, com peso reduzido conforme o tipo da relação, quando ela é a habilidade de base de uma relação (Seção~\ref{sec-ref-ipo}) cuja habilidade de destino é trabalhada pela área. É essa ideia, de regras ponderadas aplicadas sobre um grafo de habilidades e áreas de intervenção, que fundamenta o motor de regras descrito no Capítulo~\ref{sec-motor}.
+
+\subsection{Qualidade de dados e detecção de inconsistências}
+\label{sec-ref-regras-inconsistencias}
+
+Nenhum sistema de apoio à decisão é melhor do que os dados que recebe. Na revisão de \citeonline{weiskopf2013dataquality} sobre a qualidade de dados de prontuários eletrônicos, os autores identificaram cinco dimensões recorrentes: completude, correção, concordância, plausibilidade e atualidade. Também identificaram métodos de avaliação de qualidade, entre eles a verificação de validade, que confronta os dados com regras do domínio e assinala os valores que as violam \cite{weiskopf2013dataquality}.
+
+Em grafos de conhecimento, a identificação de erros é um dos dois objetivos do refinamento do grafo, ao lado do seu completamento \cite{paulheim2017refinement}. Os métodos de detecção de erros podem usar apenas o próprio grafo, por exemplo verificando se os dados respeitam as restrições da ontologia, ou recorrer a fontes externas \cite{paulheim2017refinement}. A validação com SHACL, descrita na Seção~\ref{sec-ref-grafos}, é um exemplo de método interno.
+
+No contexto deste trabalho, uma \textbf{inconsistência} é uma combinação de respostas, dentro de uma mesma avaliação, que contradiz uma relação entre habilidades modelada na base de conhecimento (Seção~\ref{sec-ref-ipo}). Se a habilidade A é pré-requisito da habilidade B, registrar B como realizada de forma independente e A como não realizada é, no mínimo, implausível: ou uma das respostas está errada, ou o caso merece atenção especial. Como as relações derivadas do IPO são hipóteses de modelagem, um alerta pode indicar também uma relação que precisa ser revista, e não apenas um registro incorreto. Esse tipo de verificação corresponde às dimensões de concordância e plausibilidade de \citeonline{weiskopf2013dataquality} e só é possível porque as relações entre habilidades estão formalizadas.
+
+Há uma distinção importante entre tratar uma violação como \textbf{erro bloqueante} ou como \textbf{alerta}. Restrições de integridade de um banco de dados costumam impedir o registro de dados que as violam. Em um SADC, porém, quem decide é o profissional, e uma combinação aparentemente contraditória pode refletir uma situação real do acompanhado. Além disso, o excesso de avisos pode levar à fadiga de alertas discutida na Seção~\ref{sec-ref-sad}, o que recomenda priorizar e graduar os alertas conforme sua gravidade \cite{sutton2020cdss}. Por isso, neste trabalho, as inconsistências são apresentadas como alertas graduados por severidade e restritos às relações que exprimem necessidade, sem bloquear o registro nem alterar a recomendação. As regras que definem quando um alerta é emitido e com qual severidade são apresentadas no Capítulo~\ref{sec-motor}.
+
+
+%%% Início de seção. %%%
+\section{Avaliação de Usabilidade: \textit{System Usability Scale}}
+\label{sec-ref-sus}
+
+A norma ISO 9241-11 define usabilidade como o grau em que um sistema pode ser usado por usuários específicos para atingir objetivos específicos com eficácia, eficiência e satisfação, em um contexto de uso específico \cite{iso2018usabilidade}. Entre os instrumentos para medir a usabilidade percebida, um dos mais adotados é a \textit{System Usability Scale} (SUS), proposta por \citeonline{brooke1996sus} como uma escala de aplicação rápida, que o próprio autor descreve como \textit{quick and dirty}.
+
+A SUS é composta por dez afirmações, respondidas em escala Likert de cinco pontos, de ``discordo totalmente'' (1) a ``concordo totalmente'' (5). As afirmações alternam entre positivas, nos itens ímpares, e negativas, nos itens pares. Para calcular a pontuação, cada item ímpar contribui com o valor da resposta menos 1, e cada item par contribui com 5 menos o valor da resposta; a soma das contribuições, que vai de 0 a 40, é multiplicada por 2,5, resultando em um valor de 0 a 100 \cite{brooke1996sus}. Esse valor não é um percentual, e as pontuações de itens isolados não devem ser interpretadas separadamente \cite{brooke1996sus, lewis2018sus}.
+
+A partir de cerca de dez anos de dados de testes de usabilidade, \citeonline{bangor2008sus} mostraram que a SUS é um instrumento robusto e versátil e propuseram faixas de aceitabilidade: pontuações abaixo de 50 indicam sistemas não aceitáveis; entre 50 e 70, sistemas marginais; e acima de 70, sistemas aceitáveis. Em trabalho posterior, \citeonline{bangor2009sus} associaram as pontuações a uma escala de adjetivos, que facilita a interpretação dos resultados por pessoas de fora da área. A média de referência mais citada é 68 \cite{sauro2011sus}. A Tabela~\ref{tab-ref-sus} resume a escala de adjetivos adotada neste trabalho.
+
+\begin{table}[htbp]
+\centering
+\caption{Escala de adjetivos para a pontuação SUS (adaptado de \citeonline{bangor2009sus}).}
+\label{tab-ref-sus}
+\begin{tabular}{|c|l|}
+\hline
+\textbf{Pontuação SUS} & \textbf{Adjetivo} \\ \hline
+até 25           & Pior imaginável   \\ \hline
+acima de 25 a 39 & Ruim              \\ \hline
+acima de 39 a 52 & OK                \\ \hline
+acima de 52 a 73 & Bom               \\ \hline
+acima de 73 a 85 & Excelente         \\ \hline
+acima de 85      & Melhor imaginável \\ \hline
+\end{tabular}
+\end{table}
+
+Por ter sido criada em inglês, a SUS precisa de adaptação transcultural para ser aplicada no Brasil. \citeonline{lourenco2022sus} realizaram a tradução e a adaptação transcultural da escala para o português do Brasil, com avaliação por comitê de especialistas, e obtiveram uma versão com estrutura unidimensional e confiabilidade aceitável. Essa é a versão utilizada na avaliação do protótipo, descrita na Seção~\ref{sec-aval-amaes}.
+
+
+%%% Início de seção. %%%
+\section{Tecnologias Utilizadas}
+\label{sec-ref-tecnologias}
+
+O motor de regras, o protótipo e o gerador do grafo de conhecimento foram desenvolvidos em \textbf{Python}, linguagem de programação de propósito geral com amplo ecossistema de bibliotecas para ciência de dados, grafos e Web Semântica \cite{python2026}. As demais tecnologias estão resumidas na Tabela~\ref{tab-ref-tecnologias} e descritas a seguir. O modo como cada uma é empregada na implementação é detalhado no Capítulo~\ref{sec-prototipo}.
+
+\begin{table}[htbp]
+\centering
+\caption{Tecnologias utilizadas e sua função no trabalho.}
+\label{tab-ref-tecnologias}
+\begin{tabular}{|l|p{9.5cm}|}
+\hline
+\textbf{Tecnologia} & \textbf{Função no trabalho} \\ \hline
+Python & Linguagem do motor de regras, do protótipo e do gerador do grafo \\ \hline
+Streamlit & Interface web do protótipo \\ \hline
+NetworkX & Construção do grafo do formulário do acompanhado exibido no protótipo \\ \hline
+Graphviz & Desenho dos grafos no protótipo e das figuras do grafo de conhecimento \\ \hline
+RDFLib & Construção, serialização em Turtle e consulta SPARQL do grafo de conhecimento \\ \hline
+pySHACL & Validação do grafo de conhecimento com as \textit{shapes} SHACL \\ \hline
+Tonto & Escrita textual e validação do modelo OntoUML \\ \hline
+CSV & Base de conhecimento editável em planilha \\ \hline
+smtplib & Envio opcional, por e-mail, das respostas do questionário SUS \\ \hline
+\end{tabular}
+\end{table}
+
+O \textbf{Streamlit} é um \textit{framework} de código aberto para criar aplicações web interativas inteiramente em Python, sem necessidade de programar a interface em HTML ou JavaScript \cite{streamlit2026}. A cada interação do usuário, o \textit{script} da aplicação é reexecutado com o novo estado dos componentes, o que torna o desenvolvimento de protótipos rápido e o código fácil de acompanhar.
+
+O \textbf{NetworkX} é uma biblioteca Python para criação, manipulação e análise de grafos e redes \cite{hagberg2008networkx}. O \textbf{Graphviz} é um conjunto de ferramentas de código aberto para o desenho automático de grafos a partir da linguagem DOT \cite{ellson2002graphviz}. No trabalho, o primeiro monta o grafo do formulário de cada acompanhado exibido no protótipo, e o segundo desenha esse grafo e as figuras do grafo de conhecimento.
+
+A \textbf{RDFLib} é uma biblioteca Python para trabalhar com RDF: ela permite construir grafos, serializá-los em formatos como Turtle e executar consultas SPARQL \cite{rdflib2026}. A biblioteca \textbf{pySHACL} implementa a validação SHACL sobre grafos da RDFLib e produz o relatório de conformidade \cite{pyshacl2026}. As duas são usadas no gerador do grafo de conhecimento.
+
+Os arquivos \textbf{CSV} (\textit{Comma-Separated Values}) armazenam dados tabulares em texto simples e podem ser abertos e editados em qualquer planilha. No trabalho, eles guardam a parte editável da base de conhecimento, o que permite que os profissionais a revisem sem alterar o código, em linha com a separação entre conhecimento e motor discutida na Seção~\ref{sec-ref-regras-sbr}.
+
+Por fim, o módulo \textbf{smtplib}, da biblioteca padrão do Python, implementa o envio de mensagens por e-mail pelo protocolo SMTP e é usado, quando configurado, para enviar ao autor uma cópia de cada resposta do questionário SUS.

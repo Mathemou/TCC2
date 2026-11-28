@@ -117,7 +117,7 @@ digraph acompanhado_P001 {
   rec1 -> av_AC09 [color="#166534", arrowsize=0.5, penwidth=0.9];
   rec1 -> av_AC10 [color="#166534", arrowsize=0.5, penwidth=0.9];
   rec1 -> av_AC08 [color="#166534", arrowsize=0.5, penwidth=0.9];
-  naoind [shape=note, fillcolor="#F9FAFB", fontsize=9, label="Não indicados (sem Recomendação):\lTreino de habilidades motoras finas: 11.3%\lTreino de habilidades motoras grossas: 6.0%\lIntervenção integrada autocuidado + motor: R5 não satisfeita\l"];
+  naoind [shape=note, fillcolor="#F9FAFB", fontsize=9, label="Não indicados (sem Recomendação):\lTreino de habilidades motoras finas: 11.3%\lTreino de habilidades motoras grossas: 6.0%\lIntervenção integrada: R5 não satisfeita\l"];
   { rank=same; naoind; prontuario; }
   leg [shape=note, fillcolor="#FFFFFF", fontsize=9, label="Arestas coloridas Recomendação → Avaliação = baseadaEm\nCores das avaliações: vermelho = Baixo, amarelo = Moderado,\nverde = Alto, cinza = NaoAvaliado"];
   { rank=same; leg; prontuario; }

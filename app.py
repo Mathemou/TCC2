@@ -28,6 +28,7 @@ from motor_regras import (
     calculate_skill_contributions,
     classify_case,
     detect_inconsistencies,
+    display_name,
 )
 
 IMPORT_CODE_TO_STATUS = {
@@ -668,7 +669,7 @@ if active_tab_index == 1:
             )
         for idx, result in enumerate(indicated, start=1):
             prioridade = {1: "Alta", 2: "Média"}.get(idx, "Baixa")
-            text = (f"**{idx}º {result['treatment']}** (prioridade {prioridade.lower()})  \n"
+            text = (f"**{idx}º {display_name(result)}** (prioridade {prioridade.lower()})  \n"
                     f"{describe_score(result)}")
             if idx == 1:
                 st.success(text)
@@ -679,7 +680,7 @@ if active_tab_index == 1:
         if not_indicated:
             st.markdown("### Não indicados")
             for result in not_indicated:
-                st.write(f"{result['treatment']}. {describe_score(result)}")
+                st.write(f"{display_name(result)}. {describe_score(result)}")
                 show_explanations(result)
 
         st.markdown("### Regras usadas")
@@ -703,7 +704,10 @@ if active_tab_index == 2:
                 f"{st.session_state['param_min_tratamentos']} destes "
                 f"tratamentos atingem "
                 f"{st.session_state['param_limiar_integrada']}%: "
-                + ", ".join(data["combines"]) + "."
+                + ", ".join(data["combines"]) + ". O nome exibido "
+                "especifica a combinação indicada, por exemplo "
+                "\"Intervenção integrada motora grossa + fina\" ou "
+                "\"Intervenção integrada autocuidado + motora fina\"."
             )
         else:
             st.write(", ".join(data["skills"]))
@@ -764,6 +768,7 @@ if active_tab_index == 3:
     graph_results = calculate_recommendations(graph_answers, **graph_params)
     top_result = graph_results[0] if graph_results[0]["indicated"] else None
     recommended_treatment = top_result["treatment"] if top_result else None
+    recommended_label = display_name(top_result) if top_result else None
     skill_contributions = calculate_skill_contributions(graph_answers,
                                                         **graph_params)
     recommended_contributions = (
@@ -776,7 +781,7 @@ if active_tab_index == 3:
     if top_result:
         graph.add_node(
             recommended_treatment,
-            label=recommended_treatment,
+            label=recommended_label,
             node_type="intervencao",
         )
     graph.add_edge("acompanhado", "autocuidado")
@@ -817,7 +822,7 @@ if active_tab_index == 3:
     if top_result:
         dot_lines.append(
             f'  "{dot_text(recommended_treatment)}" [label="Intervenção sugerida\\n'
-            f'{dot_text(recommended_treatment)}\\n{top_result["score"]:.0%}", '
+            f'{dot_text(recommended_label)}\\n{top_result["score"]:.0%}", '
             'shape=box, fillcolor="#86EFAC", color="#166534", penwidth=2];'
         )
 

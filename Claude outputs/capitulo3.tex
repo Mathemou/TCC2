@@ -1,0 +1,613 @@
+% ==============================================================================
+% PG - Matheus Santos de Moura
+% Capítulo 3 - Representação do Conhecimento e Motor de Regras
+% ==============================================================================
+% Revisão de 28/11/2026. Este capítulo concentra a representação do
+% conhecimento e os algoritmos do motor de regras. Arquitetura, requisitos e
+% telas do protótipo foram para o Capítulo 4 (Protótipo e Avaliação).
+%
+% PREÂMBULO: os algoritmos usam os pacotes algorithm e algpseudocode.
+% Acrescente ao preâmbulo (depois do abntex2):
+%
+%   \usepackage{algorithm}
+%   \usepackage{algpseudocode}
+%   \floatname{algorithm}{Algoritmo}
+%   \renewcommand{\listalgorithmname}{Lista de algoritmos}
+%   \algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+%   \algrenewcommand\algorithmicensure{\textbf{Saída:}}
+%   \algrenewcommand\algorithmicif{\textbf{se}}
+%   \algrenewcommand\algorithmicthen{\textbf{então}}
+%   \algrenewcommand\algorithmicelse{\textbf{senão}}
+%   \algrenewcommand\algorithmicfor{\textbf{para}}
+%   \algrenewcommand\algorithmicforall{\textbf{para cada}}
+%   \algrenewcommand\algorithmicdo{\textbf{faça}}
+%   \algrenewcommand\algorithmicend{\textbf{fim}}
+%   \algrenewcommand\algorithmicreturn{\textbf{retorne}}
+%   \algrenewcommand\algorithmicfunction{\textbf{função}}
+%   \algrenewcommand\algorithmicprocedure{\textbf{procedimento}}
+%
+% Opcional, depois da lista de tabelas: \listofalgorithms
+% ==============================================================================
+\chapter{TEAjuda: Representação do Conhecimento e Motor de Regras}
+\label{sec-motor}
+\label{sec-contribuicao}
+
+Este capítulo apresenta a principal contribuição do trabalho: o conhecimento e os algoritmos do TEAjuda, um sistema de apoio à decisão que, a partir da classificação das habilidades de autocuidado e motoras de um acompanhado, detecta inconsistências na avaliação e recomenda áreas de intervenção, sempre com a justificativa de cada resultado. A Seção~\ref{sec-contrib-visao} apresenta a visão geral do sistema. A Seção~\ref{sec-contrib-modelo} apresenta o modelo conceitual do domínio, e a Seção~\ref{sec-contrib-base}, a base de conhecimento construída a partir do IPO. A Seção~\ref{sec-contrib-regras} detalha o motor de regras: a pontuação das áreas de intervenção, a indicação e a ordenação, a detecção de inconsistências e a verificação da própria base. A Seção~\ref{sec-contrib-exemplo} acompanha a execução completa do motor em um caso, e a Seção~\ref{sec-contrib-propriedades} discute propriedades do modelo de pontuação que devem ser consideradas na validação. Por fim, a Seção~\ref{sec-contrib-grafo} descreve o grafo de conhecimento e seu uso na verificação dos resultados do motor. O protótipo web, que serve também de plataforma de teste do motor, e a avaliação da proposta são apresentados no Capítulo~\ref{sec-prototipo}.
+
+
+%%% Início de seção. %%%
+\section{Visão Geral}
+\label{sec-contrib-visao}
+
+O TEAjuda recebe como entrada a classificação de 30 habilidades de um acompanhado, cada uma em um de três níveis de desempenho (independente, realiza com auxílio ou não realiza) ou sem avaliação. No futuro, essa classificação será a saída do sistema de classificação automática de relatos em texto livre desenvolvido em outro Trabalho de Conclusão de Curso; neste trabalho, ela é informada em um formulário estruturado. A partir dela, o sistema executa duas tarefas independentes:
+
+\begin{itemize}
+    \item \textbf{detecção de inconsistências}: verifica se alguma combinação de respostas contradiz uma relação de pré-requisito ou de composição entre habilidades e, nesse caso, emite um alerta com a relação violada e sua fundamentação no IPO;
+    \item \textbf{recomendação de áreas de intervenção}: pontua cada área de intervenção a partir das dificuldades registradas e das relações entre habilidades, indica as áreas que atingem os limiares definidos e as ordena, mostrando quais respostas contribuíram para cada pontuação.
+\end{itemize}
+
+As inconsistências são apenas alertas: não alteram a pontuação nem a recomendação. O sistema também não realiza diagnósticos nem prescreve tratamentos; seus resultados são informações de apoio à decisão da equipe.
+
+O conhecimento usado pelas duas tarefas é o mesmo: as habilidades, as relações entre elas e as áreas de intervenção que trabalham cada habilidade. Ele é descrito em três níveis. O modelo conceitual (Seção~\ref{sec-contrib-modelo}) define os conceitos do domínio e suas restrições; a base de conhecimento (Seção~\ref{sec-contrib-base}) registra as instâncias desse conhecimento usadas pelo sistema; e o motor de regras (Seção~\ref{sec-contrib-regras}) aplica esse conhecimento às respostas de um acompanhado. O grafo de conhecimento (Seção~\ref{sec-contrib-grafo}) reúne os três níveis em uma única representação formal, usada para verificar o motor.
+
+Na interface e no código, as áreas de intervenção são chamadas de \textit{tratamentos}, mesmo nome da classe correspondente no modelo conceitual. Neste capítulo, os dois termos são usados como sinônimos.
+
+Os exemplos deste capítulo usam cinco acompanhados fictícios, descritos na Tabela~\ref{tab-contrib-casos}. Os casos foram construídos para cobrir perfis distintos de dificuldade, incluindo um caso sem dificuldades e um caso com respostas propositalmente inconsistentes. Nenhum dado real de acompanhados da AMAES foi utilizado.
+
+\begin{table}[htbp]
+\centering
+\caption{Acompanhados fictícios usados nos exemplos e no grafo de conhecimento.}
+\label{tab-contrib-casos}
+\small
+\begin{tabular}{|l|p{12.5cm}|}
+\hline
+\textbf{Caso} & \textbf{Perfil} \\ \hline
+P001 & Dificuldades predominantes de autocuidado \\ \hline
+P002 & Dificuldades predominantes de motricidade fina \\ \hline
+P003 & Sem dificuldades identificadas (caso controle) \\ \hline
+P004 & Dificuldades distribuídas entre autocuidado e motricidade fina \\ \hline
+P005 & Respostas inconsistentes: Escovação independente sem preensão, Vestuário independente sem manuseio de ajustes e Locomoção geral independente com equilíbrio estático realizado com auxílio \\ \hline
+\end{tabular}
+\end{table}
+
+
+%%% Início de seção. %%%
+\section{Modelo Conceitual do Domínio}
+\label{sec-contrib-modelo}
+
+O domínio foi modelado em OntoUML \cite{guizzardi2005ontological}, na linguagem Tonto \cite{coutinho2024tonto}, e o modelo foi validado com a ferramenta de linha de comando da linguagem (\texttt{tonto-cli}). A Figura~\ref{fig-contrib-modelo} apresenta suas classes principais; os \textit{subkinds} que especializam as habilidades foram omitidos para facilitar a leitura e são descritos adiante.
+
+% Figura girada para ocupar a página inteira (o diagrama é largo e ficava
+% ilegível com width=\textwidth). Se preferir, volte para [htbp] e width.
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.92\textheight,angle=90]{figuras/modelo_conceitual.pdf}
+\caption{Modelo conceitual do domínio em OntoUML, sem os \textit{subkinds} de habilidade (elaborado pelo autor).}
+\label{fig-contrib-modelo}
+\end{figure}
+
+Os \guillemotleft kinds\guillemotright{} do modelo são \textbf{Pessoa}, que representa o acompanhado, \textbf{Prontuário}, \textbf{Habilidade}, \textbf{Tratamento} e \textbf{Especialista}. No modelo, a classe Tratamento representa uma \textbf{área de intervenção}, e não uma terapia ou um serviço específico da AMAES, como Fonoaudiologia ou Terapia Ocupacional. Cada pessoa tem no máximo um prontuário. Cada habilidade registra os itens do IPO que a descrevem (\texttt{itemIPO}, na notação ``A-36 (2-3)'') e a idade de início da primeira faixa etária em que aparece no inventário (\texttt{idadeInicialIPO}).
+
+As demais classes são \guillemotleft relators\guillemotright, isto é, entidades que existem em função das que conectam:
+
+\begin{itemize}
+    \item \textbf{Avaliação de Habilidade} liga uma pessoa a uma habilidade e registra a data e o nível de desempenho, do tipo enumerado \textit{NivelHabilidade}: \textit{Alto} (independente), \textit{Moderado} (realiza com auxílio), \textit{Baixo} (não realiza) ou \textit{NaoAvaliado} (sem avaliação).
+    \item \textbf{Relação entre Habilidades} liga uma habilidade de origem a uma de destino e é especializada em \textbf{Pré-requisito}, \textbf{Composição} e \textbf{Facilitação} (Seção~\ref{sec-ref-ipo}). Registra o peso indireto usado na recomendação, a fundamentação no IPO, o tipo de evidência e a situação de validação. O conjunto de especializações é disjunto e incompleto, o que permite acrescentar outros tipos de relação no futuro, como a causalidade.
+    \item \textbf{Conhecimento} representa o conhecimento especialista que permite indicar um tratamento: é aplicado por um especialista, pode indicar um ou mais tratamentos e registra o limiar de indicação. Especializa-se em \textbf{Conhecimento Simples}, que se refere às habilidades trabalhadas pelo tratamento, e \textbf{Conhecimento Composto}, que requer ao menos dois conhecimentos simples e registra quantos deles precisam atingir o limiar. O conhecimento composto modela a intervenção integrada.
+    \item \textbf{Recomendação} liga uma pessoa a um tratamento e às avaliações em que se baseia, e registra a data, a pontuação normalizada, a prioridade (do tipo enumerado \textit{NivelPrioridade}: alta, média ou baixa) e a justificativa.
+    \item \textbf{Inconsistência} liga uma pessoa às duas avaliações contraditórias (de origem e de destino) e à relação entre habilidades que elas violam, e registra a severidade (alta ou moderada) e uma descrição.
+\end{itemize}
+
+A classe Habilidade é especializada em \textbf{Habilidade de Autocuidado} e \textbf{Habilidade Motora}, em um conjunto disjunto e completo: toda habilidade pertence a exatamente um dos dois domínios. Abaixo deles, o modelo declara \textit{subkinds} mais específicos, como Alimentação, Higiene Bucal, Vestuário, Uso do Banheiro, Caminhar e Subir Escadas. Esses conjuntos de especializações são incompletos, de modo que uma habilidade do formulário que não corresponde a nenhum desses \textit{subkinds}, como Preensão, é instanciada diretamente como Habilidade Motora. A divisão entre motricidade grossa e fina não é feita por especialização: ela decorre de quais habilidades cada conhecimento simples referencia.
+% ATENÇÃO: no gerador do grafo, Manuseio de ajustes (AC09) é instanciada no
+% subkind Calcados ("habilidade relacionada ao uso de calçados"), marcado
+% como "# validar" no código. Corrigir o mapeamento ou explicar aqui.
+
+O modelo foi implementado em gUFO \cite{almeida2019gufo}: \textit{kinds} e \textit{subkinds} são declarados como instâncias de \texttt{gufo:Kind} e \texttt{gufo:SubKind}, os \textit{kinds} de objeto especializam \texttt{gufo:FunctionalComplex}, os \textit{relators} especializam \texttt{gufo:Relator}, e as associações de mediação são declaradas como subpropriedades de \texttt{gufo:mediates}.
+
+
+%%% Início de seção. %%%
+\section{Base de Conhecimento}
+\label{sec-contrib-base}
+
+A base de conhecimento reúne três tipos de conhecimento: as habilidades avaliadas e os itens do IPO que as descrevem; as relações entre habilidades; e as áreas de intervenção, com as habilidades que cada uma trabalha. Para reduzir as limitações típicas dos sistemas baseados em regras (Seção~\ref{sec-ref-regras-sbr}), a base cobre um conjunto delimitado de 30 habilidades e fica separada das funções que aplicam as regras. O mapeamento das habilidades para os itens do IPO e as relações entre habilidades ficam em dois arquivos CSV, editáveis em planilha sem programação. O catálogo das habilidades, a associação de cada habilidade às áreas de intervenção, os pesos e os limiares são declarados à parte, no início do módulo de regras, e só podem ser alterados editando o código.
+
+\subsection{Habilidades e itens do IPO}
+\label{sec-contrib-base-habilidades}
+
+Os itens das áreas de autocuidados e de desenvolvimento motor do IPO \cite{williams2001manual} foram agrupados em 30 habilidades, listadas na Tabela~\ref{tab-contrib-habilidades}. As habilidades se organizam em dois \textbf{domínios}: o de autocuidado, com 10 habilidades, que correspondem à área de autocuidados do inventário, e o motor, com 20, formadas apenas por itens da área de desenvolvimento motor. Para equilibrar o número de habilidades associadas a cada área de intervenção específica, as habilidades motoras foram divididas em dois grupos de 10: motricidade grossa e motricidade fina. O termo \textit{domínio} designa esses agrupamentos de habilidades; os alvos da recomendação são chamados de \textit{áreas de intervenção}.
+
+\begin{table}[htbp]
+\centering
+\caption{Habilidades do formulário, por área de intervenção.}
+\label{tab-contrib-habilidades}
+\small
+\begin{tabular}{|p{4.3cm}|p{4.3cm}|p{5.2cm}|}
+\hline
+\textbf{Autocuidado} & \textbf{Motricidade grossa} & \textbf{Motricidade fina} \\ \hline
+Alimentação & Locomoção geral & Preensão \\
+Escovação & Subir e descer escadas & Encaixe de pinos e argolas \\
+Fio dental & Saltos & Empilhar peças \\
+Cuidado com o corpo & Brinquedos de parque & Enfiagem de contas \\
+Cuidado com o cabelo & Triciclo, bicicleta e patinete & Dobrar papel \\
+Cuidado com o rosto & Equilíbrio estático & Montagem de quebra-cabeças \\
+Cuidado com as mãos & Equilíbrio dinâmico & Preensão e controle de lápis \\
+Vestuário & Arremessar e rolar bola & Escrita, cópia de letras e desenho \\
+Manuseio de ajustes & Receber e quicar bola & Uso de tesoura \\
+Tarefas de banheiro & Chutar e rebater bola & Manipulação de fechos, trincos e maçanetas \\ \hline
+\end{tabular}
+\end{table}
+
+Ao todo, as habilidades reúnem 142 itens distintos do IPO, sendo 62 de autocuidados e 80 de desenvolvimento motor. Três itens de autocuidados são compartilhados entre Cuidado com o rosto e Cuidado com as mãos. Escovação, por exemplo, reúne os itens A-36 (2-3), A-63 (3-4) e A-84 (4-5), e Preensão reúne M-02, M-28, M-29 e M-32, todos da faixa de 0 a 1 ano, sendo M-32 a preensão em pinça. Manuseio de ajustes reúne os itens de botões, zíper, colchetes, fivelas e laços. A única habilidade sem item correspondente no IPO é Fio dental, mantida no formulário por fazer parte da higiene bucal; suas relações com outras habilidades são, por isso, apenas funcionais.
+
+Cada habilidade é classificada em um de três níveis de desempenho: independente, realiza com auxílio ou não realiza. Quando não há registro sobre uma habilidade, ela pode ser deixada sem avaliação. A partir dos itens, o sistema calcula a \textbf{idade de início} de cada habilidade, que corresponde ao início da faixa etária mais precoce entre seus itens. Essa idade é usada na verificação das relações de pré-requisito (Seção~\ref{sec-contrib-regras-verificacao}). A numeração dos itens segue a versão do inventário consultada e ainda deve ser conferida na edição do manual adotada pela AMAES.
+
+\subsection{Relações entre habilidades}
+\label{sec-contrib-base-relacoes}
+
+Como discutido na Seção~\ref{sec-ref-ipo}, o IPO ordena os comportamentos por faixa etária, mas não declara quais habilidades dependem de quais. As relações foram, portanto, explicitadas pelo autor a partir dos itens do inventário, e cada uma registra uma justificativa textual e o tipo de evidência que a sustenta:
+
+\begin{itemize}
+    \item \textbf{conteúdo do item}: o próprio texto do item mostra a relação. O item A-85, por exemplo, descreve ir ao banheiro de forma independente incluindo retirar a roupa e vestir-se sem ajuda, o que torna o vestir-se parte da tarefa de banheiro;
+    \item \textbf{sequência etária}: o item da habilidade de origem aparece no IPO em faixa etária anterior ou igual à do item da habilidade de destino. Ficar em pé sozinho (M-37, 0-1), por exemplo, antecede andar sozinho (M-55, 1-2);
+    \item \textbf{funcional}: a relação decorre apenas da natureza da tarefa, sem item que a evidencie diretamente.
+\end{itemize}
+
+Os três tipos de relação definidos na Seção~\ref{sec-ref-ipo} diferem no peso indireto usado na recomendação e na geração de inconsistências: pré-requisito e composição, que exprimem necessidade, têm peso indireto 0,5 e geram inconsistência; facilitação, que exprime apenas influência, tem peso indireto 0,25 e não gera inconsistência.
+
+A base contém 28 relações: 18 de pré-requisito, 2 de composição e 8 de facilitação, listadas na Tabela~\ref{tab-contrib-relacoes} e representadas na Figura~\ref{fig-contrib-relacoes}. Quanto à evidência, 13 relações se apoiam no conteúdo do item e na sequência etária, 10 apenas na sequência etária, 3 apenas no conteúdo do item e 2 são funcionais. As relações envolvem 22 das 30 habilidades; as outras 8 não têm nenhuma relação e pontuam apenas de forma direta. A habilidade com mais relações é Preensão, pré-requisito de 13 habilidades: 5 de autocuidado e 8 de motricidade fina. Todas as relações estão registradas na base como pendentes de validação, a ser feita com as orientadoras e com os profissionais da AMAES.
+
+\begin{table}[p]
+\centering
+\caption{Relações entre habilidades da base de conhecimento. Evidência: C = conteúdo do item; S = sequência etária; F = funcional.}
+\label{tab-contrib-relacoes}
+\footnotesize
+\begin{tabular}{|l|p{5.4cm}|p{5.6cm}|c|}
+\hline
+\textbf{ID} & \textbf{Origem} & \textbf{Destino} & \textbf{Evidência} \\ \hline
+\multicolumn{4}{|l|}{\textit{Pré-requisito (peso indireto 0,5)}} \\ \hline
+PR01 & Preensão & Escovação & C + S \\
+PR02 & Preensão & Alimentação & C + S \\
+PR03 & Preensão & Fio dental & F \\
+PR04 & Preensão & Cuidado com o cabelo & C + S \\
+PR05 & Preensão & Manuseio de ajustes & C + S \\
+PR06 & Preensão & Preensão e controle de lápis & C + S \\
+PR07 & Preensão e controle de lápis & Escrita, cópia de letras e desenho & C + S \\
+PR08 & Preensão & Encaixe de pinos e argolas & C + S \\
+PR09 & Preensão & Empilhar peças & C + S \\
+PR10 & Preensão & Enfiagem de contas & C + S \\
+PR11 & Preensão & Dobrar papel & C + S \\
+PR12 & Preensão & Montagem de quebra-cabeças & C + S \\
+PR13 & Preensão & Uso de tesoura & C + S \\
+PR14 & Preensão & Manipulação de fechos, trincos e maçanetas & C + S \\
+PR15 & Equilíbrio estático & Locomoção geral & S \\
+PR16 & Locomoção geral & Subir e descer escadas & S \\
+PR17 & Equilíbrio estático & Equilíbrio dinâmico & S \\
+PR18 & Locomoção geral & Saltos & S \\ \hline
+\multicolumn{4}{|l|}{\textit{Composição (peso indireto 0,5)}} \\ \hline
+CO01 & Manuseio de ajustes & Vestuário & C \\
+CO02 & Vestuário & Tarefas de banheiro & C \\ \hline
+\multicolumn{4}{|l|}{\textit{Facilitação (peso indireto 0,25)}} \\ \hline
+FA01 & Equilíbrio dinâmico & Subir e descer escadas & S \\
+FA02 & Equilíbrio estático & Vestuário & F \\
+FA03 & Locomoção geral & Tarefas de banheiro & C \\
+FA04 & Manipulação de fechos, trincos e maçanetas & Manuseio de ajustes & S \\
+FA05 & Preensão e controle de lápis & Uso de tesoura & S \\
+FA06 & Empilhar peças & Montagem de quebra-cabeças & S \\
+FA07 & Encaixe de pinos e argolas & Montagem de quebra-cabeças & S \\
+FA08 & Equilíbrio dinâmico & Saltos & S \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figuras/grafo_relacoes_habilidades.png}
+\caption{Relações entre habilidades, agrupadas por área de intervenção. Linhas contínuas vermelhas indicam pré-requisito; linhas roxas com losango, composição; linhas tracejadas laranja, facilitação (elaborado pelo autor).}
+\label{fig-contrib-relacoes}
+\end{figure}
+
+Por ser editável, a base precisa ser verificada a cada alteração. O algoritmo dessa verificação é apresentado na Seção~\ref{sec-contrib-regras-verificacao}.
+
+\subsection{Áreas de intervenção}
+\label{sec-contrib-base-areas}
+
+O sistema trabalha com quatro áreas de intervenção. As três primeiras são \textbf{específicas} e trabalham cada uma as 10 habilidades de uma coluna da Tabela~\ref{tab-contrib-habilidades}: o treino de habilidades de autocuidado, o treino de habilidades motoras grossas e o treino de habilidades motoras finas. A quarta, a \textbf{intervenção integrada}, não trabalha habilidades diretamente: ela combina as áreas específicas e é indicada quando as dificuldades se distribuem entre elas (regra R5). Quando indicada, seu nome especifica as áreas combinadas, como ``intervenção integrada autocuidado + motora fina''.
+
+Esses nomes são provisórios. A correspondência entre as áreas de intervenção e os serviços oferecidos pela AMAES, como Terapia Ocupacional e Fisioterapia, ainda deve ser validada com os profissionais da instituição.
+
+
+%%% Início de seção. %%%
+\section{Motor de Regras}
+\label{sec-contrib-regras}
+
+O motor de regras implementa sete regras. As regras R1 a R6 produzem a recomendação, e a regra R7 detecta as inconsistências. As duas tarefas são independentes: as inconsistências não alteram a pontuação nem a recomendação. Além das regras aplicadas a cada acompanhado, o motor oferece uma verificação da própria base de conhecimento.
+
+As regras não são executadas por um motor de inferência genérico, com agenda e encadeamento entre regras \cite{russell2022ai}, mas por funções que percorrem a base em uma única passagem. Essa escolha é possível porque as regras têm uma dependência fixa e acíclica: R1 a R3 dependem apenas das respostas e da base; R5 e R6 dependem apenas das pontuações produzidas por R1 a R3; e R7 depende apenas das respostas e das relações. Não há, portanto, uma conclusão que dispare novamente uma regra já aplicada, e uma única passagem basta para chegar ao resultado que um encadeamento para frente produziria. O ganho é a simplicidade: cada regra corresponde a um trecho de código que pode ser lido e conferido isoladamente.
+
+\subsection{Notação e parâmetros}
+\label{sec-contrib-regras-notacao}
+
+Seja $H$ o conjunto das 30 habilidades e $\rho$ a avaliação de um acompanhado, que associa a cada habilidade $h \in H$ um nível de desempenho ou a ausência de avaliação. O conjunto das habilidades avaliadas é $A \subseteq H$. Cada resposta recebe um peso que expressa a dificuldade registrada:
+
+\begin{equation}
+\label{eq-contrib-peso}
+w(h) =
+\begin{cases}
+0, & \text{se } \rho(h) = \text{independente},\\
+1, & \text{se } \rho(h) = \text{realiza com auxílio},\\
+2, & \text{se } \rho(h) = \text{não realiza}.
+\end{cases}
+\end{equation}
+
+Seja $R$ o conjunto das relações entre habilidades. Cada relação $r \in R$ tem uma habilidade de origem $o(r)$, uma de destino $d(r)$, um tipo e um peso indireto $p_r$. Seja $T_e$ o conjunto das três áreas específicas e, para cada $t \in T_e$, $H_t \subseteq H$ o conjunto das habilidades trabalhadas por $t$. Os parâmetros do motor estão resumidos na Tabela~\ref{tab-contrib-parametros}. Os pesos e os limiares são valores de partida, ainda a validar com a equipe; os três limiares podem ser ajustados durante o uso do protótipo (Capítulo~\ref{sec-prototipo}).
+
+\begin{table}[htbp]
+\centering
+\caption{Parâmetros do motor de regras e seus valores padrão.}
+\label{tab-contrib-parametros}
+\small
+\begin{tabular}{|c|p{7.6cm}|p{4.4cm}|}
+\hline
+\textbf{Símbolo} & \textbf{Significado} & \textbf{Valor padrão} \\ \hline
+$w(h)$ & Peso da resposta dada à habilidade $h$ & 0, 1 ou 2 \\ \hline
+$p_r$ & Peso indireto da relação $r$ & 0,5 (pré-requisito e composição); 0,25 (facilitação) \\ \hline
+$\lambda_{\min}$ & Limiar mínimo para indicar uma área específica (R6) & 15\% \\ \hline
+$\lambda_{\mathrm{int}}$ & Limiar que as áreas específicas devem atingir para compor a intervenção integrada (R5) & 30\% \\ \hline
+$k$ & Número mínimo de áreas específicas que devem atingir $\lambda_{\mathrm{int}}$ (R5) & 2 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Pontuação das áreas de intervenção}
+\label{sec-contrib-regras-pontuacao}
+
+A pontuação de cada área específica é definida por quatro regras:
+
+\begin{itemize}
+    \item \textbf{R1 (contribuição direta)}: a dificuldade em uma habilidade pontua as áreas de intervenção que trabalham essa habilidade, com o peso da resposta.
+    \item \textbf{R2 (contribuição indireta)}: a dificuldade em uma habilidade que é origem de uma relação cujo destino é trabalhado por uma área também pontua essa área, com o peso da resposta multiplicado pelo peso indireto da relação.
+    \item \textbf{R3 (normalização)}: a pontuação de cada área é a soma das contribuições dividida pela pontuação máxima que a área poderia atingir. Entram no cálculo apenas as habilidades avaliadas da área e as relações cuja habilidade de origem foi avaliada.
+    \item \textbf{R4 (rastreabilidade)}: cada contribuição é registrada com a resposta e, quando for o caso, a relação que a originou.
+\end{itemize}
+
+Formalmente, seja $R_t = \{\, r \in R : d(r) \in H_t \wedge o(r) \in A \,\}$ o conjunto das relações cujo destino é trabalhado pela área $t$ e cuja origem foi avaliada. A pontuação normalizada da área $t$ é
+
+\begin{equation}
+\label{eq-contrib-pontuacao}
+P_t = \frac{\displaystyle\sum_{h \in H_t \cap A} w(h) \; + \; \sum_{r \in R_t} p_r \, w(o(r))}
+           {\displaystyle\sum_{h \in H_t \cap A} 2 \; + \; \sum_{r \in R_t} 2 \, p_r},
+\end{equation}
+
+\noindent em que o denominador corresponde ao caso em que todas as habilidades consideradas estivessem como não realiza. O resultado varia de 0 a 1 e é apresentado como percentual. A normalização evita que áreas com mais habilidades ou mais relações fiquem em vantagem apenas por serem maiores. Habilidades sem avaliação não entram no cálculo, nem como contribuição direta nem como origem de relação, o que evita que uma resposta em branco seja tratada como independência.
+
+O Algoritmo~\ref{alg-pontuacao} implementa a Equação~\ref{eq-contrib-pontuacao}. Ele percorre primeiro as habilidades da área (R1) e depois as relações da base (R2), acumulando o numerador $s$ e o denominador $m$. Ao mesmo tempo, registra em $C$ quanto cada habilidade contribuiu e em $E$ a explicação textual de cada contribuição (R4). O mapa $C$ é usado na intervenção integrada e no grafo do acompanhado exibido no protótipo, e a lista $E$ é a justificativa apresentada ao profissional. Por fim, o algoritmo aplica a regra R6, descrita na Seção~\ref{sec-contrib-regras-indicacao}, para decidir se a área é indicada.
+
+\begin{algorithm}[htbp]
+\caption{Pontuação de uma área de intervenção específica (regras R1 a R4 e R6).}
+\label{alg-pontuacao}
+\begin{algorithmic}[1]
+\Require área específica $t$; respostas $\rho$; limiar mínimo $\lambda_{\min}$
+\Ensure pontuação $P_t$, pontos obtidos $s$, pontos possíveis $m$, indicação, contribuições $C$ e explicações $E$
+\Function{PontuarArea}{$t, \rho, \lambda_{\min}$}
+  \State $s \gets 0$; \ $m \gets 0$; \ $C \gets$ mapa vazio; \ $E \gets$ lista vazia
+  \ForAll{$h \in H_t$} \Comment{R1}
+    \If{$h \in A$}
+      \State $m \gets m + 2$
+      \If{$w(h) > 0$}
+        \State $s \gets s + w(h)$; \ $C[h] \gets C[h] + w(h)$
+        \State acrescentar a $E$ a resposta dada a $h$ \Comment{R4}
+      \EndIf
+    \EndIf
+  \EndFor
+  \ForAll{$r \in R$ tal que $d(r) \in H_t$ e $o(r) \in A$} \Comment{R2}
+    \State $m \gets m + 2\,p_r$
+    \If{$w(o(r)) > 0$}
+      \State $s \gets s + p_r\,w(o(r))$; \ $C[o(r)] \gets C[o(r)] + p_r\,w(o(r))$
+      \State acrescentar a $E$ a relação $r$ e a resposta dada a $o(r)$ \Comment{R4}
+    \EndIf
+  \EndFor
+  \If{$m > 0$} \Comment{R3}
+    \State $P_t \gets s / m$
+  \Else
+    \State $P_t \gets 0$
+  \EndIf
+  \State $\mathit{indicada} \gets (P_t \geq \lambda_{\min}) \wedge (s > 0)$ \Comment{R6}
+  \State \Return $(P_t, s, m, \mathit{indicada}, C, E)$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Uma relação cujo destino está em branco continua no cálculo quando sua origem foi avaliada, porque a condição do segundo laço depende apenas da origem. No caso P001, por exemplo, Dobrar papel e Uso de tesoura estão em branco, mas as relações PR11, PR13 e FA05, cujas origens estão como independente, permanecem na pontuação da motricidade fina. Elas elevam o máximo da área de 24 para 26,5 pontos, e a pontuação fica em 11,3\%, e não em 12,5\%. Essa escolha deve ser revista com a equipe na validação das regras.
+
+Como exemplo do cálculo, considere o caso P001 e a área de treino de autocuidado. As 10 habilidades da área foram avaliadas, com 5 respostas ``realiza com auxílio'' e 5 ``não realiza'', o que soma 15 pontos diretos em um máximo de 20. Dez relações têm destino em habilidades de autocuidado (PR01 a PR05, CO01, CO02 e FA02 a FA04), todas com origem avaliada, e somam um máximo indireto de 8,5 pontos. Três delas contribuem: CO01 e CO02, porque Manuseio de ajustes e Vestuário estão como não realiza ($2 \times 0{,}5 = 1$ ponto cada), e FA04, porque Manipulação de fechos, trincos e maçanetas está como realiza com auxílio ($1 \times 0{,}25 = 0{,}25$ ponto). As demais origens, como Preensão, estão como independente e não contribuem. A pontuação é, portanto, $P = (15 + 2{,}25) / (20 + 8{,}5) = 17{,}25 / 28{,}5 \approx 60{,}5\%$.
+
+\subsection{Indicação e ordenação}
+\label{sec-contrib-regras-indicacao}
+
+A partir das pontuações, duas regras decidem quais áreas são indicadas:
+
+\begin{itemize}
+    \item \textbf{R5 (intervenção integrada)}: a intervenção integrada é indicada quando pelo menos $k$ áreas específicas atingem $\lambda_{\mathrm{int}}$. Sua pontuação é a menor entre as pontuações dessas áreas e, quando indicada, ela é apresentada em primeiro lugar, pois engloba as áreas específicas.
+    \item \textbf{R6 (limiar mínimo)}: uma área específica é indicada quando sua pontuação atinge $\lambda_{\min}$ e há ao menos uma contribuição. Se nenhuma área for indicada, o resultado é ``sem indicação suficiente''.
+\end{itemize}
+
+O Algoritmo~\ref{alg-recomendacao} combina as duas regras. Ele pontua as três áreas específicas com o Algoritmo~\ref{alg-pontuacao}, que já aplica R6, e depois aplica R5 sobre as pontuações obtidas. A pontuação da intervenção integrada é a menor entre as das áreas que atingiram $\lambda_{\mathrm{int}}$, o que garante que ela só tenha pontuação alta quando todas as áreas combinadas também tiverem. Suas contribuições são a soma das contribuições dessas áreas, de modo que a justificativa da integrada mostra de onde vêm as dificuldades em cada área combinada.
+
+\begin{algorithm}[htbp]
+\caption{Indicação e ordenação das áreas de intervenção (regras R5 e R6).}
+\label{alg-recomendacao}
+\begin{algorithmic}[1]
+\Require respostas $\rho$; parâmetros $\lambda_{\min}$, $\lambda_{\mathrm{int}}$ e $k$
+\Ensure lista ordenada das quatro áreas, com pontuação, indicação e prioridade
+\Function{Recomendar}{$\rho, \lambda_{\min}, \lambda_{\mathrm{int}}, k$}
+  \State $L \gets$ lista vazia
+  \ForAll{$t \in T_e$}
+    \State acrescentar a $L$ o resultado de \Call{PontuarArea}{$t, \rho, \lambda_{\min}$}
+  \EndFor
+  \State $S \gets \{\, e \in L : P_e \geq \lambda_{\mathrm{int}} \,\}$ \Comment{R5}
+  \If{$|S| \geq k$}
+    \State $I \gets$ integrada indicada, com $P_I \gets \min_{e \in S} P_e$ e $C_I \gets \sum_{e \in S} C_e$
+    \State nomear $I$ conforme as áreas de $S$
+  \Else
+    \State $I \gets$ integrada não indicada, com $P_I \gets 0$
+  \EndIf
+  \State acrescentar $I$ a $L$
+  \State ordenar $L$ de forma estável e decrescente pela chave $(\mathit{indicada},\ \mathit{indicada} \wedge \mathit{integrada},\ P)$
+  \State atribuir prioridade alta à 1ª área indicada, média à 2ª e baixa às demais
+  \State \Return $L$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+A ordenação usa uma chave composta. O primeiro componente coloca as áreas indicadas antes das não indicadas; o segundo coloca a intervenção integrada, quando indicada, à frente das demais indicadas; e o terceiro ordena pela pontuação. As áreas não indicadas são apresentadas em seguida, também com sua pontuação e justificativa. Como a ordenação é estável, duas áreas específicas com a mesma pontuação mantêm a ordem em que são declaradas no módulo de regras (autocuidado, motricidade grossa, motricidade fina). Esse critério de desempate é arbitrário e deve ser definido com a equipe na validação. A prioridade é atribuída pela posição entre as áreas indicadas.
+
+Os três parâmetros são independentes entre si, mas sua combinação tem efeitos que precisam ser considerados. Se $\lambda_{\mathrm{int}}$ for menor que $\lambda_{\min}$, a intervenção integrada pode ser indicada combinando áreas que, isoladamente, não seriam indicadas. Com os valores padrão, isso não ocorre, e o protótipo avisa o usuário quando os limiares ajustados produzem essa situação.
+
+Além da recomendação, o motor calcula uma classificação geral do caso, obtida pela soma dos pesos das respostas em cada domínio: predomínio de dificuldades de autocuidado, predomínio de dificuldades motoras, dificuldades distribuídas entre os dois domínios ou sem dificuldades identificadas. Essa classificação é apenas descritiva e não participa da recomendação. Diferentemente da pontuação das áreas, ela não é normalizada, e o domínio motor, com 20 habilidades, tende a acumular mais pontos que o de autocuidado, com 10 (Seção~\ref{sec-contrib-propriedades}).
+
+\subsection{Detecção de inconsistências}
+\label{sec-contrib-regras-inconsistencias}
+
+A regra \textbf{R7} compara as respostas com as relações de pré-requisito e de composição. Há inconsistência quando a habilidade de destino está como independente e a habilidade de origem, que é condição necessária ou parte dela, apresenta dificuldade. A severidade depende da resposta da origem, conforme a Tabela~\ref{tab-contrib-inconsistencias}.
+
+\begin{table}[htbp]
+\centering
+\caption{Regra R7: inconsistências e severidade.}
+\label{tab-contrib-inconsistencias}
+\small
+\begin{tabular}{|l|l|l|l|}
+\hline
+\textbf{Relação} & \textbf{Destino} & \textbf{Origem} & \textbf{Severidade} \\ \hline
+Pré-requisito ou composição & Independente & Não realiza & Alta \\ \hline
+Pré-requisito ou composição & Independente & Realiza com auxílio & Moderada \\ \hline
+Facilitação & \multicolumn{3}{l|}{Não gera inconsistência} \\ \hline
+\end{tabular}
+\end{table}
+
+Relações de facilitação não geram alertas, porque a habilidade facilitadora não é condição necessária: uma criança pode subir escadas com equilíbrio dinâmico ainda em desenvolvimento, por exemplo. Respostas em branco também não são verificadas: se a origem ou o destino de uma relação não foi avaliado, não há contradição a apontar. Essas escolhas limitam os alertas às contradições mais relevantes, em linha com a recomendação de evitar a fadiga de alertas (Seção~\ref{sec-ref-sad}).
+
+O Algoritmo~\ref{alg-inconsistencias} implementa a regra. Ele percorre apenas as relações que exprimem necessidade e, para cada uma, compara as respostas dadas à origem e ao destino. As inconsistências encontradas são ordenadas por severidade, com as altas primeiro, e, em seguida, pelo identificador da relação. Cada inconsistência guarda a relação violada, de modo que pode ser apresentada com as duas questões envolvidas, a severidade, os itens do IPO de origem e de destino e a justificativa da relação. No grafo de conhecimento, a habilidade de origem corresponde à propriedade \texttt{tcc:origem} (Figura~\ref{fig-ref-turtle}).
+
+\begin{algorithm}[htbp]
+\caption{Detecção de inconsistências (regra R7).}
+\label{alg-inconsistencias}
+\begin{algorithmic}[1]
+\Require respostas $\rho$
+\Ensure lista de inconsistências, cada uma com a relação violada e a severidade
+\Function{DetectarInconsistencias}{$\rho$}
+  \State $I \gets$ lista vazia
+  \ForAll{$r \in R$ cujo tipo é pré-requisito ou composição}
+    \If{$o(r) \in A$ \textbf{e} $d(r) \in A$ \textbf{e} $\rho(d(r)) = \text{independente}$}
+      \If{$\rho(o(r)) = \text{não realiza}$}
+        \State acrescentar a $I$ o par $(r, \text{alta})$
+      \ElsIf{$\rho(o(r)) = \text{realiza com auxílio}$}
+        \State acrescentar a $I$ o par $(r, \text{moderada})$
+      \EndIf
+    \EndIf
+  \EndFor
+  \State ordenar $I$ por severidade (alta primeiro) e pelo identificador de $r$
+  \State \Return $I$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+No cenário da Seção~1.1, por exemplo, marcar Escovação como independente e Preensão como não realiza viola a relação PR01 e gera uma inconsistência de severidade alta. Como Preensão é origem de 13 pré-requisitos, uma única resposta pode gerar vários alertas ao mesmo tempo; o protótipo agrupa, por isso, as inconsistências pela habilidade de origem (Capítulo~\ref{sec-prototipo}).
+
+\subsection{Verificação da base de conhecimento}
+\label{sec-contrib-regras-verificacao}
+
+Como a base é editável em planilha, um erro de edição pode introduzir relações que tornam as regras incoerentes. O Algoritmo~\ref{alg-verificacao} verifica quatro propriedades das relações antes de seu uso:
+
+\begin{itemize}
+    \item não há identificadores repetidos;
+    \item nenhuma relação liga uma habilidade a ela mesma, e não há mais de uma relação para o mesmo par de habilidades;
+    \item todo pré-requisito tem idade de início no IPO igual ou anterior à da habilidade que depende dele, quando as duas idades estão definidas;
+    \item as relações de pré-requisito e de composição não formam ciclos, o que tornaria a dependência entre as habilidades envolvidas impossível de satisfazer.
+\end{itemize}
+
+As três primeiras propriedades são verificadas relação a relação. A última exige considerar a base como um todo: o algoritmo constrói um grafo dirigido $G$ com uma aresta $o(r) \to d(r)$ para cada pré-requisito ou composição e o percorre em profundidade, marcando cada vértice como não visitado, em visita ou concluído. Encontrar uma aresta para um vértice ainda em visita significa ter voltado a um vértice do caminho atual, isto é, ter encontrado um ciclo, que é registrado com o caminho percorrido. As relações de facilitação não entram em $G$, pois exprimem apenas influência e podem, em princípio, ser recíprocas.
+
+\begin{algorithm}[htbp]
+\caption{Verificação da base de conhecimento.}
+\label{alg-verificacao}
+\begin{algorithmic}[1]
+\Require relações $R$; idade de início $\iota(h)$ de cada habilidade, quando definida
+\Ensure lista de problemas encontrados
+\Function{VerificarBase}{$R$}
+  \State $Q \gets$ lista vazia
+  \State acrescentar a $Q$ cada identificador que aparece mais de uma vez em $R$
+  \ForAll{$r \in R$}
+    \If{$o(r) = d(r)$}
+      \State acrescentar a $Q$: ``$r$ liga uma habilidade a ela mesma''
+    \EndIf
+    \If{outra relação já tem o par $(o(r), d(r))$}
+      \State acrescentar a $Q$: ``$r$ repete o par de outra relação''
+    \EndIf
+    \If{$r$ é pré-requisito \textbf{e} $\iota(o(r)) > \iota(d(r))$}
+      \State acrescentar a $Q$: ``pré-requisito $o(r)$ surge no IPO depois de $d(r)$''
+    \EndIf
+  \EndFor
+  \State $G \gets$ grafo com uma aresta $o(r) \to d(r)$ para cada pré-requisito ou composição
+  \State marcar todos os vértices de $G$ como \textit{não visitados}
+  \ForAll{vértice $v$ de $G$ ainda não visitado}
+    \State \Call{Visitar}{$v$, $\langle v \rangle$}
+  \EndFor
+  \State \Return $Q$
+\EndFunction
+\Statex
+\Procedure{Visitar}{$v, \pi$} \Comment{$\pi$: caminho percorrido até $v$}
+  \State marcar $v$ como \textit{em visita}
+  \ForAll{aresta $v \to u$ de $G$}
+    \If{$u$ está \textit{em visita}}
+      \State acrescentar a $Q$: ``ciclo $\pi \to u$''
+    \ElsIf{$u$ não foi visitado}
+      \State \Call{Visitar}{$u$, $\pi \to u$}
+    \EndIf
+  \EndFor
+  \State marcar $v$ como \textit{concluído}
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+O formato dos itens do IPO é verificado separadamente, no grafo de conhecimento, por SHACL (Seção~\ref{sec-contrib-grafo}). A versão atual da base não apresenta nenhum problema nessas verificações. A capacidade do algoritmo de detectar erros introduzidos propositalmente é avaliada na Seção~\ref{sec-aval-verificacao-falhas}.
+
+\subsection{Custo computacional}
+\label{sec-contrib-regras-custo}
+
+Para uma avaliação, o Algoritmo~\ref{alg-pontuacao} percorre as habilidades de uma área e todas as relações da base, e é executado uma vez para cada área específica. O custo da recomendação é, portanto, $O(|T_e| \cdot (|H| + |R|))$. A detecção de inconsistências percorre as relações uma vez, com custo $O(|R|)$. A busca em profundidade da verificação da base tem custo linear no número de habilidades e relações, e as demais verificações podem ser feitas em tempo linear com tabelas de dispersão. Com a base atual, de 30 habilidades, 28 relações e 3 áreas específicas, todos os algoritmos executam em tempo desprezível, o que permite recalcular as inconsistências a cada resposta alterada no formulário e a recomendação a cada ajuste dos limiares. O custo cresce linearmente com o tamanho da base, de modo que a inclusão de novas habilidades e relações não deve exigir mudanças nos algoritmos.
+
+
+%%% Início de seção. %%%
+\section{Exemplo de Execução}
+\label{sec-contrib-exemplo}
+
+Esta seção acompanha a execução completa do motor no caso P005, construído com respostas propositalmente inconsistentes. Nele, todas as 30 habilidades foram avaliadas. Preensão, Manuseio de ajustes e cinco habilidades de motricidade fina estão como não realiza; Alimentação, Fio dental, Cuidado com o cabelo, Equilíbrio estático, Equilíbrio dinâmico e quatro habilidades de motricidade fina, como realiza com auxílio; as demais, entre elas Escovação, Vestuário e Locomoção geral, como independente.
+
+\textbf{Detecção de inconsistências (R7).} O Algoritmo~\ref{alg-inconsistencias} encontra três violações. Escovação está como independente, e seu pré-requisito Preensão, como não realiza (PR01, alta). Vestuário está como independente, e sua parte Manuseio de ajustes, como não realiza (CO01, alta). Locomoção geral está como independente, e seu pré-requisito Equilíbrio estático, como realiza com auxílio (PR15, moderada). Preensão também é origem de outros doze pré-requisitos, mas nenhum deles gera alerta, porque as habilidades de destino não estão como independente.
+
+\textbf{Pontuação (R1 a R4).} A Tabela~\ref{tab-contrib-exemplo} mostra o resultado do Algoritmo~\ref{alg-pontuacao} para as três áreas específicas, separando as contribuições diretas e indiretas.
+
+\begin{table}[htbp]
+\centering
+\caption{Pontuação das áreas específicas no caso P005: pontos obtidos sobre pontos possíveis.}
+\label{tab-contrib-exemplo}
+\small
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Área} & \textbf{Diretos (R1)} & \textbf{Indiretos (R2)} & \textbf{Total} & \textbf{$P_t$ (R3)} \\ \hline
+Motricidade fina    & 16 / 20 & 10 / 10,5 & 26 / 30,5   & 85,2\% \\ \hline
+Autocuidado         & 5 / 20  & 6,5 / 8,5 & 11,5 / 28,5 & 40,4\% \\ \hline
+Motricidade grossa  & 2 / 20  & 1,5 / 5   & 3,5 / 25    & 14,0\% \\ \hline
+\end{tabular}
+\end{table}
+
+Na motricidade fina, os 10 pontos indiretos vêm de nove pré-requisitos (PR06 a PR14, um ponto cada) e de três facilitações (FA05 a FA07). No autocuidado, as respostas diretas somam apenas 5 pontos, e a maior parte da pontuação é indireta: 5 pontos vêm dos cinco pré-requisitos que partem de Preensão (PR01 a PR05), 1 ponto da composição CO01 e 0,5 ponto das facilitações FA02 e FA04. Na motricidade grossa, os 1,5 ponto indireto vêm de Equilíbrio estático (PR15 e PR17) e de Equilíbrio dinâmico (FA01 e FA08).
+
+\textbf{Indicação (R5 e R6).} A motricidade fina e o autocuidado atingem $\lambda_{\mathrm{int}} = 30\%$, o que satisfaz $k = 2$ e leva à indicação da intervenção integrada, nomeada ``intervenção integrada autocuidado + motora fina'', com pontuação $\min(85{,}2\%; 40{,}4\%) = 40{,}4\%$. As duas áreas também atingem $\lambda_{\min} = 15\%$ e são indicadas. A motricidade grossa, com 14,0\%, fica logo abaixo do limiar mínimo e não é indicada.
+
+\textbf{Ordenação.} O resultado final é: 1º intervenção integrada (prioridade alta, 40,4\%); 2º motricidade fina (prioridade média, 85,2\%); 3º autocuidado (prioridade baixa, 40,4\%); e, entre as não indicadas, motricidade grossa (14,0\%). As três inconsistências são apresentadas junto ao resultado, sem alterá-lo.
+
+O exemplo mostra que a indicação do autocuidado, e com ela a da intervenção integrada, depende sobretudo das contribuições indiretas da Preensão. Ao mesmo tempo, a resposta dada à Preensão está envolvida em uma das inconsistências do caso. Se a Preensão tiver sido registrada incorretamente, como sugere o alerta PR01, a recomendação também muda. Essa interação entre as duas tarefas reforça a importância de o profissional revisar os alertas antes de considerar a recomendação.
+
+
+%%% Início de seção. %%%
+\section{Propriedades do Modelo de Pontuação}
+\label{sec-contrib-propriedades}
+
+O modelo de pontuação tem propriedades que decorrem diretamente da Equação~\ref{eq-contrib-pontuacao} e que não são, necessariamente, defeitos, mas escolhas que devem ser discutidas na validação com a equipe.
+
+\textbf{Contagem dupla dentro de uma área.} Quando a origem de uma relação também é trabalhada pela mesma área, como Manuseio de ajustes em relação a Vestuário, sua dificuldade contribui duas vezes: uma de forma direta (R1) e outra de forma indireta (R2). Isso reflete a ideia de que uma dificuldade em uma habilidade de base compromete também as habilidades que dependem dela.
+
+\textbf{Peso das habilidades com muitas relações.} A contribuição indireta é somada uma vez para cada relação, e não uma vez para cada habilidade de origem. Uma habilidade que é origem de muitas relações tem, por isso, um peso maior que as demais. Preensão como não realiza soma 10 pontos na motricidade fina (2 diretos e 8 indiretos) e 5 no autocuidado. No caso P002, construído com dificuldades predominantes de motricidade fina, o autocuidado chega a 34,9\%: dos 9,25 pontos obtidos, apenas 3 são diretos, 5 vêm dos pré-requisitos que partem de Preensão e 1,25 de outras relações. Esse valor supera $\lambda_{\mathrm{int}}$ e leva à indicação da intervenção integrada em primeiro lugar, à frente do treino de motricidade fina. O comportamento é coerente com a hipótese de que a preensão é base de várias atividades de autocuidado, mas depende de a equipe confirmar essa hipótese e o peso que ela deve ter. Alternativas possíveis são limitar a contribuição indireta de cada habilidade de origem em uma mesma área ou reduzir o peso indireto dos pré-requisitos que cruzam domínios.
+
+\textbf{Relações com destino em branco.} Como discutido na Seção~\ref{sec-contrib-regras-pontuacao}, uma relação cuja origem foi avaliada permanece no cálculo mesmo quando o destino está em branco, o que pode reduzir a pontuação da área.
+
+\textbf{Classificação do caso não normalizada.} A classificação geral do caso compara somas brutas entre o domínio de autocuidado, com 10 habilidades, e o motor, com 20. Como ela não participa da recomendação, isso não afeta as áreas indicadas, mas pode fazer o caso parecer predominantemente motor apenas porque esse domínio tem mais habilidades. Uma versão normalizada, análoga à Equação~\ref{eq-contrib-pontuacao}, seria mais coerente com o restante do modelo.
+
+\textbf{Desempate.} Como discutido na Seção~\ref{sec-contrib-regras-indicacao}, o desempate entre áreas com a mesma pontuação segue a ordem de declaração, e não um critério clínico.
+
+
+%%% Início de seção. %%%
+\section{Grafo de Conhecimento}
+\label{sec-contrib-grafo}
+
+O grafo de conhecimento não é a fonte primária do conhecimento: o motor de regras usa a base descrita na Seção~\ref{sec-contrib-base}. O grafo é gerado a partir dela e dos cinco acompanhados fictícios da Tabela~\ref{tab-contrib-casos} e cumpre três papéis: representar formalmente, com fundamentação na UFO, tanto a base de conhecimento quanto as avaliações, as recomendações e as inconsistências calculadas pelo motor para esses acompanhados; permitir uma verificação cruzada do motor, em que consultas SPARQL recalculam sobre o grafo as pontuações e as inconsistências e os resultados são comparados com os do motor; e permitir validar, com SHACL, tanto a estrutura da base de conhecimento quanto a coerência dos dados de cada acompanhado.
+
+\subsection{Conteúdo do grafo}
+\label{sec-contrib-grafo-conteudo}
+
+O grafo resultante, serializado em Turtle, tem 2.247 triplas. A parte terminológica declara as classes e propriedades do modelo em gUFO, e a parte de instâncias contém:
+
+\begin{itemize}
+    \item as 30 habilidades do formulário, com seus itens do IPO, e outras 4 habilidades correspondentes a \textit{subkinds} do modelo ainda sem item no formulário (Correr, Rolar, Sentar e Engatinhar);
+    \item as 28 relações entre habilidades, com peso indireto, fundamentação e evidência;
+    \item as 4 áreas de intervenção e os 4 conhecimentos que as indicam (3 simples e 1 composto), aplicados por 2 especialistas fictícios, com os limiares de indicação;
+    \item os 5 acompanhados e seus prontuários, com 150 avaliações de habilidade (30 por acompanhado);
+    \item as 10 recomendações e as 13 inconsistências produzidas pelo motor de regras para esses acompanhados.
+\end{itemize}
+
+Cada recomendação é ligada às avaliações que contribuíram para sua pontuação (\texttt{baseadaEm}) e registra uma justificativa textual com o cálculo. Cada inconsistência é ligada às duas avaliações contraditórias e à relação violada. A Figura~\ref{fig-ref-turtle}, no Capítulo~\ref{sec-referencial}, mostra um trecho do grafo.
+
+Embora apenas o caso P005 tenha sido construído com contradições propositais, os casos P002 e P004 também geram inconsistências, pois combinam dificuldades em habilidades de base com independência em habilidades que dependem delas. Das 13 inconsistências do grafo, 3 pertencem a P002, 7 a P004 e 3 a P005; P001 e P003 não apresentam nenhuma. Em P004, uma única resposta, Preensão realizada com auxílio, gera seis inconsistências moderadas, o que ilustra o efeito, discutido na Seção~\ref{sec-contrib-regras-inconsistencias}, de uma habilidade de base com muitas relações.
+
+\subsection{Verificação por SHACL}
+\label{sec-contrib-grafo-shacl}
+
+A primeira forma de verificação é a validação com SHACL \cite{knublauch2017shacl}. O arquivo de \textit{shapes} define 14 formas, que verificam, entre outros aspectos:
+
+\begin{itemize}
+    \item as cardinalidades do modelo, como uma pessoa ter no máximo um prontuário e cada conhecimento ser aplicado por exatamente um especialista;
+    \item a estrutura das relações entre habilidades: exatamente um tipo, uma origem e um destino distintos, peso indireto entre 0 e 1 e no máximo uma relação por par de habilidades;
+    \item a ordem etária dos pré-requisitos e o formato dos itens do IPO;
+    \item a coerência das recomendações: pontuação igual ou superior ao limiar do conhecimento correspondente, intervenção integrada com áreas requeridas suficientes e avaliações da mesma pessoa, com dificuldade e com caminho de conhecimento até o tratamento recomendado;
+    \item a correspondência exata entre respostas e inconsistências: toda violação de pré-requisito ou de composição precisa estar registrada como inconsistência, e toda inconsistência registrada precisa corresponder a uma violação real, com a severidade correta.
+\end{itemize}
+
+Parte dessas \textit{shapes} repete, no grafo, verificações que o Algoritmo~\ref{alg-verificacao} faz sobre a base. A repetição é intencional: o algoritmo protege o motor contra erros de edição da planilha, e as \textit{shapes} protegem o grafo, que é gerado por outro programa e poderia divergir da base.
+
+\subsection{Verificação por SPARQL}
+\label{sec-contrib-grafo-sparql}
+
+A segunda forma de verificação é a conferência independente por SPARQL \cite{w3c2013sparql}. Consultas sobre o grafo recalculam as pontuações e as inconsistências usando apenas as avaliações, as relações e os conhecimentos registrados no grafo, sem acesso ao código do motor. A Figura~\ref{fig-contrib-sparql-pontuacao} mostra a consulta que recalcula as regras R1 a R3. Para cada avaliação com nível definido, ela soma o peso da resposta multiplicado por um fator, que vale 1 quando o conhecimento da área se refere à própria habilidade (R1) e $p_r$ quando a habilidade é origem de uma relação cujo destino é referido pelo conhecimento (R2). Na mesma passagem, soma o máximo possível, $2$ vezes o fator. A divisão entre as duas somas corresponde à Equação~\ref{eq-contrib-pontuacao}. As indicações (R5 e R6) são decididas em seguida, com os limiares gravados nos nós de conhecimento.
+
+\begin{figure}[htbp]
+\centering
+\footnotesize
+\begin{verbatim}
+SELECT ?pessoa ?trat (SUM(?pts) AS ?soma) (SUM(?mx) AS ?maximo)
+WHERE {
+  ?av tcc:pertenceA ?pessoa ; tcc:avalia ?h ; tcc:nivel ?n .
+  FILTER (?n != "NaoAvaliado")
+  VALUES (?n ?w) { ("Baixo" 2) ("Moderado" 1) ("Alto" 0) }
+  { ?k tcc:refereSe ?h ; tcc:podeIndicar ?trat .        # R1
+    BIND(1 AS ?f) }
+  UNION
+  { ?r tcc:origem ?h ; tcc:destino ?h2 ;
+       tcc:pesoIndireto ?f .                            # R2
+    ?k tcc:refereSe ?h2 ; tcc:podeIndicar ?trat . }
+  BIND(?w * ?f AS ?pts)
+  BIND(2 * ?f AS ?mx)
+} GROUP BY ?pessoa ?trat
+\end{verbatim}
+\caption{Consulta SPARQL que recalcula, sobre o grafo, as regras R1 a R3 (elaborado pelo autor; prefixos omitidos).}
+\label{fig-contrib-sparql-pontuacao}
+\end{figure}
+
+A Figura~\ref{fig-contrib-sparql-inconsistencias} mostra a consulta que recalcula a regra R7. Ela busca, para cada pré-requisito ou composição, pares de avaliações da mesma pessoa em que o destino tem nível \textit{Alto} e a origem tem nível \textit{Baixo} ou \textit{Moderado}, e associa a cada caso a severidade correspondente. A consulta é uma tradução direta do Algoritmo~\ref{alg-inconsistencias}: a restrição de tipo da relação, a exigência de que as duas habilidades tenham sido avaliadas e a tabela de severidade aparecem como padrões de triplas.
+
+\begin{figure}[htbp]
+\centering
+\footnotesize
+\begin{verbatim}
+SELECT ?pessoa ?rel ?sev WHERE {
+  { ?rel a tcc:PreRequisito } UNION { ?rel a tcc:Composicao }
+  ?rel tcc:origem ?ho ; tcc:destino ?hd .
+  ?ao tcc:avalia ?ho ; tcc:pertenceA ?pessoa ; tcc:nivel ?no .
+  ?ad tcc:avalia ?hd ; tcc:pertenceA ?pessoa ; tcc:nivel "Alto" .
+  VALUES (?no ?sev) { ("Baixo" "Alta") ("Moderado" "Moderada") }
+}
+\end{verbatim}
+\caption{Consulta SPARQL que recalcula, sobre o grafo, a regra R7 (elaborado pelo autor; prefixos omitidos).}
+\label{fig-contrib-sparql-inconsistencias}
+\end{figure}
+
+Os resultados das consultas são comparados com os do motor de regras e registrados no relatório de validação. Como o grafo e o motor representam o mesmo conhecimento por meios diferentes, um em consultas declarativas e o outro em código procedural, essa conferência verifica se as regras implementadas em Python correspondem ao conhecimento representado no grafo. Os resultados dessa verificação são apresentados na Seção~\ref{sec-aval-verificacao}.

@@ -1,0 +1,464 @@
+% ==============================================================================
+% PG - Matheus Santos de Moura
+% Capítulo 4 - Protótipo e Avaliação da Proposta
+% ==============================================================================
+% Revisão de 28/11/2026. Reúne as antigas Seções 3.1 (requisitos), 3.2
+% (arquitetura) e 3.7 (protótipo), os detalhes de implementação que estavam
+% nas Seções 2.4 e 2.9 e todo o antigo Capítulo 4 (Avaliação da Proposta).
+% Os labels antigos foram mantidos para não quebrar referências.
+% ==============================================================================
+% Marcador para trechos que dependem da sessão na AMAES (01/12/2026) ou de
+% confirmação do autor. Remover a definição e as ocorrências na versão final.
+\providecommand{\pendente}[1]{\textbf{[PENDENTE: #1]}}
+
+\chapter{Protótipo e Avaliação da Proposta}
+\label{sec-prototipo}
+\label{sec-avaliacao}
+
+Este capítulo apresenta o protótipo web do TEAjuda e a avaliação da proposta. O protótipo cumpre dois papéis. O primeiro é tornar o motor de regras do Capítulo~\ref{sec-motor} utilizável pelos profissionais, com um formulário para registrar a classificação e telas que apresentam os alertas, as recomendações e suas justificativas. O segundo é servir de \textbf{plataforma de teste} do motor: como a interface, o gerador do grafo de conhecimento e os testes automatizados usam o mesmo módulo de regras, o protótipo permite exercitar os algoritmos sobre casos conhecidos, conferir cada cálculo e expor o conhecimento e os resultados à crítica de profissionais. A avaliação apresentada na segunda parte do capítulo se apoia nesses dois papéis.
+
+A Seção~\ref{sec-proto-requisitos} apresenta os requisitos do protótipo, e a Seção~\ref{sec-contrib-arquitetura}, sua arquitetura e a organização do código. A Seção~\ref{sec-contrib-prototipo} apresenta a interface, aba por aba, e a Seção~\ref{sec-proto-teste} descreve os recursos que fazem do protótipo uma plataforma de teste do motor. As seções seguintes tratam da avaliação: a Seção~\ref{sec-aval-objetivos} apresenta os objetivos e as questões de avaliação; a Seção~\ref{sec-aval-verificacao}, a verificação técnica dos algoritmos e seus resultados; a Seção~\ref{sec-aval-amaes}, a avaliação com um profissional da AMAES; e a Seção~\ref{sec-aval-ameacas}, as limitações da avaliação.
+
+
+%%% Início de seção. %%%
+\section{Requisitos}
+\label{sec-proto-requisitos}
+
+Os requisitos funcionais atendidos pelo protótipo estão listados na Tabela~\ref{tab-contrib-rf}, e os requisitos não funcionais, na Tabela~\ref{tab-contrib-rnf}. Os requisitos RF03 a RF05 correspondem às tarefas do motor de regras; os demais tratam da entrada dos dados, da apresentação do conhecimento e da avaliação do protótipo. Os requisitos não funcionais decorrem dos fundamentos discutidos no Capítulo~\ref{sec-referencial}: a explicabilidade (Seção~\ref{sec-ref-sad}), a separação entre conhecimento e motor (Seção~\ref{sec-ref-regras-sbr}) e a proteção de dados (Seção~\ref{sec-ref-lgpd}).
+
+\begin{table}[htbp]
+\centering
+\caption{Requisitos funcionais do TEAjuda.}
+\label{tab-contrib-rf}
+\small
+\begin{tabular}{|l|p{12.5cm}|}
+\hline
+\textbf{ID} & \textbf{Descrição} \\ \hline
+RF01 & Registrar a classificação de cada uma das 30 habilidades em independente, realiza com auxílio ou não realiza, ou deixá-la sem avaliação. \\ \hline
+RF02 & Importar uma classificação a partir de um arquivo CSV e exportar a classificação atual no mesmo formato. \\ \hline
+RF03 & Detectar inconsistências entre as respostas durante o preenchimento do formulário, indicando as questões envolvidas, a severidade (alta ou moderada) e a relação violada. \\ \hline
+RF04 & Calcular a pontuação normalizada de cada área de intervenção e apresentar as áreas indicadas em ordem de prioridade. \\ \hline
+RF05 & Justificar cada pontuação, listando as respostas e as relações entre habilidades que contribuíram para ela. \\ \hline
+RF06 & Permitir o ajuste, durante a sessão, dos limiares de indicação, com a opção de restaurar os valores padrão. \\ \hline
+RF07 & Exibir a base de conhecimento: as habilidades trabalhadas por área de intervenção, as relações entre habilidades e os itens do IPO associados a cada habilidade. \\ \hline
+RF08 & Exibir o grafo do formulário do acompanhado, com o desempenho em cada habilidade, as contribuições para a área de intervenção mais bem colocada e as inconsistências. \\ \hline
+RF09 & Aplicar o questionário de usabilidade SUS e apresentar os resultados consolidados das avaliações. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Requisitos não funcionais do TEAjuda.}
+\label{tab-contrib-rnf}
+\small
+\begin{tabular}{|l|p{12.5cm}|}
+\hline
+\textbf{ID} & \textbf{Descrição} \\ \hline
+RNF01 & \textbf{Explicabilidade}: todo alerta e toda pontuação devem ser rastreáveis até as respostas do formulário e as relações entre habilidades que os originaram. \\ \hline
+RNF02 & \textbf{Separação entre conhecimento e código}: o mapeamento das habilidades para o IPO e as relações entre habilidades devem ser editáveis em planilha, sem alteração do código. \\ \hline
+RNF03 & \textbf{Coerência entre protótipo e grafo}: o protótipo e o gerador do grafo de conhecimento devem usar o mesmo módulo de regras, de modo a produzir sempre os mesmos resultados. \\ \hline
+RNF04 & \textbf{Proteção de dados}: o protótipo não deve armazenar a classificação dos acompanhados, e o grafo de conhecimento e os casos de teste devem usar apenas acompanhados fictícios. \\ \hline
+RNF05 & \textbf{Apoio, e não substituição}: o sistema deve deixar explícito que seus resultados não substituem a avaliação profissional. \\ \hline
+\end{tabular}
+\end{table}
+
+
+%%% Início de seção. %%%
+\section{Arquitetura e Organização do Código}
+\label{sec-contrib-arquitetura}
+
+A Figura~\ref{fig-contrib-arquitetura} mostra os componentes do TEAjuda. A arquitetura segue a separação clássica dos sistemas baseados em regras entre base de conhecimento e motor de inferência (Seção~\ref{sec-ref-regras-sbr}). Todo o código foi escrito em Python, com as tecnologias apresentadas na Seção~\ref{sec-ref-tecnologias}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/arquitetura.pdf}
+\caption{Arquitetura do TEAjuda (elaborado pelo autor).}
+\label{fig-contrib-arquitetura}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Base de conhecimento}: dois arquivos CSV, com separador ponto e vírgula, editáveis em planilha. O arquivo \texttt{habilidades\_ipo.csv} associa cada habilidade aos itens do IPO que a descrevem, e o arquivo \texttt{relacoes\_habilidades.csv} registra as relações entre habilidades, com o tipo, os itens do IPO, a evidência, a justificativa e a situação de validação de cada uma (Seção~\ref{sec-contrib-base}).
+    \item \textbf{Módulo de regras} (\texttt{motor\_regras.py}): lê a base de conhecimento ao ser importado e declara o catálogo das 30 habilidades, as áreas de intervenção com as habilidades que cada uma trabalha, os pesos e os limiares padrão. Implementa os Algoritmos~\ref{alg-pontuacao} a~\ref{alg-verificacao} (Seção~\ref{sec-contrib-regras}). Suas funções públicas recebem as respostas e, opcionalmente, os limiares, e devolvem estruturas de dados simples, sem nenhuma dependência da interface.
+    \item \textbf{Protótipo web} (\texttt{app.py}): interface em Streamlit que recebe a classificação, chama o módulo de regras e apresenta os alertas, as recomendações, a base de conhecimento e o grafo do acompanhado. O módulo \texttt{avaliacao\_sus.py} implementa o questionário SUS, o cálculo da pontuação e os resultados consolidados.
+    \item \textbf{Gerador do grafo de conhecimento} (\texttt{gerar\_grafo\_conhecimento.py}): instancia a ontologia em gUFO com os dados do módulo de regras e com os acompanhados fictícios, valida o grafo com as \textit{shapes} SHACL de \texttt{shapes.ttl}, recalcula os resultados por SPARQL e gera o grafo em Turtle, o relatório de validação e as figuras (Seção~\ref{sec-contrib-grafo}). O \textit{script} \texttt{teste\_injecao\_falhas.py} reaproveita o gerador para os testes de injeção de falhas da Seção~\ref{sec-aval-verificacao-falhas}.
+\end{itemize}
+
+Como o protótipo e o gerador importam o mesmo módulo de regras, qualquer alteração na base de conhecimento ou nas regras se reflete nos dois, o que atende ao RNF03. O gerador verifica ainda, ao ser executado, se as áreas de intervenção que declara correspondem às do módulo de regras e interrompe a execução em caso de divergência.
+
+\subsection{Ciclo de execução e estado da sessão}
+\label{sec-proto-ciclo}
+
+O Streamlit reexecuta o \textit{script} da aplicação a cada interação do usuário (Seção~\ref{sec-ref-tecnologias}). Por isso, os dados que precisam sobreviver entre interações ficam no estado da sessão (\texttt{st.session\_state}), um dicionário mantido pelo próprio \textit{framework} para cada aba aberta do navegador. O protótipo guarda nele três grupos de dados:
+
+\begin{itemize}
+    \item as \textbf{respostas em edição}, atualizadas a cada opção marcada no formulário;
+    \item as \textbf{respostas processadas}, copiadas das respostas em edição quando o usuário clica em \textit{Processar classificação};
+    \item os \textbf{parâmetros de indicação} em uso ($\lambda_{\min}$, $\lambda_{\mathrm{int}}$ e $k$), inicializados com os valores padrão do módulo de regras.
+\end{itemize}
+
+A cada reexecução, a aba Formulário chama a detecção de inconsistências (Algoritmo~\ref{alg-inconsistencias}) sobre as respostas em edição, o que permite mostrar os alertas enquanto o formulário é preenchido. A aba Resultado chama a recomendação (Algoritmo~\ref{alg-recomendacao}) sobre as respostas processadas, com os parâmetros em uso. A aba Grafo usa as respostas em edição e, portanto, reflete o formulário mesmo antes do processamento. Como os algoritmos executam em tempo desprezível (Seção~\ref{sec-contrib-regras-custo}), não é necessário guardar resultados intermediários: tudo é recalculado a cada reexecução.
+
+O estado da sessão existe apenas na memória do servidor, enquanto a aba do navegador estiver aberta. A classificação dos acompanhados não é gravada em disco e só sai do sistema se o usuário a exportar, o que atende ao RNF04. Os únicos dados gravados são as respostas do questionário SUS (Seção~\ref{sec-contrib-prototipo-avaliacao}).
+
+
+%%% Início de seção. %%%
+\section{Interface}
+\label{sec-contrib-prototipo}
+
+A interface é organizada em cinco abas, apresentadas em uma barra de navegação no topo da página: Formulário, Resultado, Explicação, Grafo e Avaliação. As telas desta seção mostram o protótipo com as respostas do acompanhado fictício P005, cuja execução pelo motor foi detalhada na Seção~\ref{sec-contrib-exemplo}. Um aviso no cabeçalho, visível em todas as abas, lembra que os resultados são apoio à decisão e não substituem a avaliação profissional (RNF05).
+
+\subsection{Formulário}
+\label{sec-contrib-prototipo-formulario}
+
+A aba Formulário (Figura~\ref{fig-contrib-formulario}) apresenta as 30 habilidades, numeradas e identificadas pelo domínio, cada uma com as opções independente, realiza com auxílio e não realiza. Todas começam sem seleção, e as que ficarem em branco não entram no cálculo. Antes do formulário, a aba explica como usar a plataforma e qual é o escopo do formulário: quais áreas do IPO são cobertas e como os itens foram agrupados em habilidades.
+
+As inconsistências são verificadas enquanto o formulário é preenchido. Abaixo de cada questão envolvida, um aviso indica a severidade e a questão com a qual há conflito, e, ao final do formulário, um quadro lista todas as inconsistências encontradas, com as respostas e o identificador da relação violada. Os alertas não impedem o processamento: o profissional pode corrigir as respostas ou, se estiverem corretas, seguir com o botão \textit{Processar classificação}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/tela_formulario.png}
+\caption{Aba Formulário com as respostas do caso P005: avisos de inconsistência nas questões e quadro-resumo ao final do formulário (elaborado pelo autor).}
+\label{fig-contrib-formulario}
+\end{figure}
+
+Uma barra lateral oferece ferramentas de teste: importar uma classificação a partir de um arquivo CSV, baixar um modelo vazio ou as respostas atuais e preencher o formulário rapidamente com configurações prontas, por domínio e nível de desempenho, ou aleatórias. No arquivo CSV, cada linha informa o código da habilidade e a resposta, codificada como 0 (em branco), 1 (independente), 2 (realiza com auxílio) ou 3 (não realiza). Uma coluna opcional identifica o acompanhado, o que permite reunir vários acompanhados em um mesmo arquivo e escolher qual aplicar. Antes de aplicar o arquivo, o protótipo o valida: cada acompanhado precisa ter as 30 habilidades, sem repetição, com códigos de habilidade e de resposta válidos. Se houver algum erro, o arquivo não é aplicado, e o protótipo lista cada problema com a linha em que ocorre ou os códigos ausentes. Esse formato antecipa a integração com o sistema de classificação automática dos relatos.
+
+\subsection{Resultado}
+\label{sec-contrib-prototipo-resultado}
+
+A aba Resultado (Figura~\ref{fig-contrib-resultado}) apresenta, nesta ordem:
+
+\begin{itemize}
+    \item um bloco recolhível com os limiares de indicação, que podem ser ajustados com controles deslizantes, com uma explicação curta de cada um e um botão para restaurar os valores padrão. Quando $\lambda_{\mathrm{int}}$ fica abaixo de $\lambda_{\min}$, um aviso explica a consequência discutida na Seção~\ref{sec-contrib-regras-indicacao};
+    \item a classificação geral do caso e a pontuação de cada domínio;
+    \item as inconsistências, agrupadas pela habilidade de origem e destacadas em vermelho (alta) ou amarelo (moderada). Cada grupo tem um bloco recolhível com a fundamentação no IPO: os itens de origem e de destino, a justificativa e a situação de validação de cada relação violada;
+    \item as áreas de intervenção indicadas, em ordem, com a prioridade, a pontuação normalizada, os pontos obtidos sobre os pontos possíveis e o número de habilidades avaliadas;
+    \item as áreas não indicadas, com a pontuação;
+    \item o texto das regras R1 a R7, com os limiares em uso.
+\end{itemize}
+
+O agrupamento das inconsistências pela habilidade de origem reduz o número de avisos quando uma única resposta viola várias relações, como ocorre com a Preensão no caso P004 (Seção~\ref{sec-contrib-grafo-conteudo}), o que ajuda a evitar a fadiga de alertas (Seção~\ref{sec-ref-sad}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figuras/tela_resultado.png}
+\caption{Aba Resultado para o caso P005 (elaborado pelo autor).}
+\label{fig-contrib-resultado}
+\end{figure}
+
+Cada área tem um detalhamento da pontuação, que apresenta a lista de explicações produzida pelo Algoritmo~\ref{alg-pontuacao}, com as contribuições diretas e indiretas, como ``Manuseio de ajustes é parte de Vestuário [CO01]: Não realiza (peso indireto 1)''. No caso P005, a tela mostra a intervenção integrada em primeiro lugar, com 40\%, seguida da motricidade fina (85\%) e do autocuidado (40\%), e a motricidade grossa (14\%) entre as não indicadas. As três inconsistências do caso são mostradas tanto no formulário quanto nesta aba, sem alterar o resultado.
+
+\subsection{Explicação}
+\label{sec-contrib-prototipo-explicacao}
+
+A aba Explicação (Figura~\ref{fig-contrib-explicacao}) torna a base de conhecimento visível ao profissional. Ela mostra as habilidades trabalhadas por cada área de intervenção, a regra de indicação da intervenção integrada, as relações entre habilidades, em uma tabela por tipo, com os itens do IPO de origem e de destino, a evidência e a justificativa, e, em um bloco recolhível, os itens do IPO associados a cada habilidade. Com isso, o profissional pode conferir não apenas o resultado de um caso, mas o próprio conhecimento que o produziu, o que permite discuti-lo e propor correções.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/tela_explicacao.png}
+\caption{Aba Explicação: relações entre habilidades, por tipo (elaborado pelo autor).}
+\label{fig-contrib-explicacao}
+\end{figure}
+
+\subsection{Grafo}
+\label{sec-contrib-prototipo-grafo}
+
+A aba Grafo (Figura~\ref{fig-contrib-grafo-app}) desenha o formulário do acompanhado como um grafo dirigido, montado com o NetworkX e desenhado com o Graphviz. O acompanhado se liga aos domínios de autocuidado e motor, e cada domínio, às suas habilidades, coloridas conforme a resposta: verde para independente, amarelo para realiza com auxílio, vermelho para não realiza e cinza para habilidades sem avaliação. Quando alguma área é indicada, as 30 habilidades se ligam à área de intervenção mais bem colocada, apresentada como intervenção sugerida, com sua pontuação. Cada seta de uma habilidade para a intervenção sugerida traz o valor da contribuição da habilidade, lido do mapa $C$ do Algoritmo~\ref{alg-pontuacao}: setas verdes indicam que ela contribuiu para a pontuação, e setas cinza tracejadas, que não contribuiu. As inconsistências aparecem como arestas vermelhas (alta) ou laranja (moderada) entre as duas habilidades envolvidas, rotuladas com o identificador da relação violada. Se nenhuma área for indicada, o grafo mostra apenas o acompanhado, os domínios e as habilidades.
+
+Quando a área mais bem colocada é a intervenção integrada, que não trabalha habilidades diretamente, o valor de cada seta é a soma das contribuições da habilidade para as áreas específicas combinadas, isto é, o mapa $C_I$ do Algoritmo~\ref{alg-recomendacao}. No caso P005, essas áreas são a motricidade fina e o autocuidado. A Preensão, marcada como não realiza, soma 10 pontos na motricidade fina (2 diretos e 8 indiretos, pelas relações PR06 e PR08 a PR14) e 5 no autocuidado (PR01 a PR05), com 15 pontos ao todo. As habilidades que só pontuam a motricidade grossa, área que não foi combinada, ficam com setas tracejadas mesmo quando apresentam dificuldade, como Equilíbrio dinâmico. Equilíbrio estático é a exceção: aparece com seta verde de 0,25 ponto porque facilita Vestuário (FA02), habilidade do autocuidado. Esses valores mostram de onde vêm as dificuldades, mas não formam a pontuação da intervenção integrada, que é a menor entre as pontuações das áreas combinadas (R5).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{figuras/tela_grafo.png}
+\caption{Aba Grafo para o caso P005 (elaborado pelo autor).}
+\label{fig-contrib-grafo-app}
+\end{figure}
+
+\subsection{Avaliação}
+\label{sec-contrib-prototipo-avaliacao}
+
+A aba Avaliação (Figura~\ref{fig-contrib-avaliacao}) aplica a versão brasileira da SUS \cite{lourenco2022sus}, descrita na Seção~\ref{sec-ref-sus}. O participante pode se identificar de forma opcional, por iniciais ou por um código, e informa seu perfil, como terapeuta ocupacional, fisioterapeuta, fonoaudiólogo, psicólogo, professor ou estudante. Em seguida, responde às dez afirmações da escala. Três perguntas complementares, que não entram na pontuação SUS, avaliam o formulário: se a quantidade de perguntas é adequada, se as habilidades cobrem de forma satisfatória o desempenho em autocuidado e motricidade e quais habilidades deveriam ser incluídas, divididas ou agrupadas. Há ainda um campo livre para comentários.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{figuras/tela_avaliacao.png}
+\caption{Aba Avaliação com o questionário SUS e as perguntas complementares sobre o formulário (elaborado pelo autor).}
+\label{fig-contrib-avaliacao}
+\end{figure}
+
+Ao enviar, o participante vê sua pontuação SUS, a classificação na escala de adjetivos e a aceitabilidade. Um bloco de resultados consolidados, voltado ao pesquisador, apresenta o número de avaliações, a média, o desvio padrão, a mediana, os valores mínimo e máximo, o alfa de Cronbach (a partir de três avaliações), a média por item e o resumo das perguntas complementares, e permite baixar todas as respostas.
+
+As respostas ao questionário são os únicos dados de pessoas reais tratados pelo protótipo: o perfil do participante, as respostas às dez afirmações, as perguntas complementares e, opcionalmente, uma identificação, sugestões de habilidades e comentários. Esses dados não se referem à saúde, mas a identificação é um dado pessoal (Seção~\ref{sec-ref-lgpd}). Por isso, seu preenchimento é opcional, e os registros são usados apenas para a análise da avaliação. Eles são gravados em um arquivo CSV no servidor e, quando configurado, enviados por e-mail ao autor com o módulo \texttt{smtplib}, com o arquivo de todas as avaliações em anexo. Uma falha no envio do e-mail não impede que a avaliação seja gravada. Os resultados dessa avaliação são apresentados na Seção~\ref{sec-aval-amaes}.
+
+
+%%% Início de seção. %%%
+\section{O Protótipo como Plataforma de Teste do Motor}
+\label{sec-proto-teste}
+\label{sec-proto-execucao}
+
+Os algoritmos do Capítulo~\ref{sec-motor} só podem ser avaliados se for possível executá-los sobre casos conhecidos, comparar seus resultados com os esperados e mostrar o raciocínio a quem conhece o domínio. O protótipo foi construído para permitir essas três atividades, por dois caminhos complementares.
+
+O primeiro caminho é a \textbf{interface}, usada para testes manuais e com profissionais:
+
+\begin{itemize}
+    \item \textbf{Casos reproduzíveis}: os cinco acompanhados fictícios da Tabela~\ref{tab-contrib-casos} estão disponíveis em um arquivo CSV no formato de importação (Seção~\ref{sec-contrib-prototipo-formulario}), de modo que qualquer um deles pode ser carregado no formulário em poucos cliques e o resultado exibido pode ser comparado com o calculado pelo gerador do grafo.
+    \item \textbf{Casos extremos e aleatórios}: as configurações prontas, que marcam um domínio inteiro com o mesmo nível de desempenho, e as configurações aleatórias permitem exercitar situações-limite, como uma área sem nenhuma habilidade avaliada ou todas as respostas como não realiza.
+    \item \textbf{Rastreabilidade de cada cálculo}: o detalhamento da pontuação lista, para cada área, as contribuições diretas e indiretas e os pontos obtidos sobre os pontos possíveis (Seção~\ref{sec-contrib-prototipo-resultado}). Com ele, qualquer pontuação pode ser recalculada à mão pela Equação~\ref{eq-contrib-pontuacao}, como foi feito para o caso P001 na Seção~\ref{sec-contrib-regras-pontuacao}.
+    \item \textbf{Sensibilidade aos parâmetros}: os controles de limiares permitem observar, durante a sessão, como as indicações mudam com $\lambda_{\min}$, $\lambda_{\mathrm{int}}$ e $k$, sem alterar a base de conhecimento.
+    \item \textbf{Conhecimento exposto}: as abas Explicação e Grafo mostram ao profissional as relações e as contribuições que produziram cada resultado, para que ele possa apontar não apenas um resultado inesperado, mas a relação ou o peso que o causou.
+    \item \textbf{Coleta da avaliação}: a aba Avaliação registra a usabilidade percebida e as sugestões sobre o formulário no próprio protótipo.
+\end{itemize}
+
+O segundo caminho são os \textbf{programas de verificação}, executados por linha de comando. O gerador do grafo de conhecimento recalcula os resultados do motor por SPARQL e valida o grafo com SHACL (Seção~\ref{sec-contrib-grafo}), e o \textit{script} de injeção de falhas introduz erros conhecidos no grafo e na base para verificar se esses mecanismos os detectam. Os dois dependem também da RDFLib, do pySHACL e do Graphviz, e gravam em uma pasta de saída o grafo em Turtle, o relatório de validação e as figuras usadas neste trabalho, como a Figura~\ref{fig-contrib-relacoes}. Como importam o mesmo módulo de regras que a interface (RNF03), o que eles verificam é exatamente o código que produz os resultados mostrados ao profissional. Basta executá-los novamente após qualquer alteração na base de conhecimento ou nas regras para saber se o sistema continua consistente.
+
+O protótipo depende apenas do Streamlit e do NetworkX, listados no arquivo \texttt{requirements.txt}; o desenho dos grafos usa o componente de Graphviz do próprio Streamlit. Ele é executado com o comando \texttt{streamlit run app.py}, que inicia um servidor local e abre a aplicação no navegador. O envio das respostas do questionário por e-mail é configurado em um arquivo de segredos do Streamlit (\texttt{.streamlit/secrets.toml}), que não faz parte do repositório; sem ele, o envio fica desligado e as respostas são apenas gravadas no arquivo CSV. Para os testes com profissionais, o protótipo foi publicado na web em \pendente{serviço de hospedagem e endereço}, o que permite usá-lo sem instalar nada.
+
+
+%%% Início de seção. %%%
+\section{Objetivos e Questões de Avaliação}
+\label{sec-aval-objetivos}
+
+A avaliação foi feita em duas frentes complementares. A primeira é uma \textbf{verificação técnica}, que examina se o sistema está construído corretamente: se os algoritmos do motor de regras produzem os mesmos resultados que o conhecimento representado no grafo e se os mecanismos de verificação descritos no Capítulo~\ref{sec-motor} detectam erros na base de conhecimento e no grafo. A segunda é uma \textbf{avaliação com um profissional da AMAES}, que examina se o sistema é adequado ao seu propósito: se a interface é utilizável e se o formulário, as recomendações, os alertas e as explicações fazem sentido para quem atua no acompanhamento das crianças.
+
+O objetivo da avaliação é verificar se o TEAjuda atende aos requisitos apresentados na Seção~\ref{sec-proto-requisitos}, em especial a explicabilidade (RNF01) e a coerência entre protótipo e grafo (RNF03), e obter uma primeira avaliação do protótipo por um profissional da instituição. Esse objetivo foi desdobrado em quatro questões de avaliação (QA):
+
+\begin{itemize}
+    \item \textbf{QA1}: as pontuações, as indicações e as inconsistências produzidas pelo módulo de regras correspondem às obtidas a partir do conhecimento representado no grafo?
+    \item \textbf{QA2}: os mecanismos de verificação (as \textit{shapes} SHACL, a conferência por SPARQL e a verificação da base de conhecimento) detectam erros introduzidos na base e no grafo?
+    \item \textbf{QA3}: qual é a usabilidade percebida do protótipo, medida pela SUS?
+    \item \textbf{QA4}: na visão de um profissional da AMAES, o formulário, as recomendações, os alertas de inconsistência e as explicações são compreensíveis e adequados ao trabalho da instituição?
+\end{itemize}
+
+As questões QA1 e QA2 são respondidas pela verificação técnica (Seção~\ref{sec-aval-verificacao}), e as questões QA3 e QA4, pela avaliação com o profissional (Seção~\ref{sec-aval-amaes}). A QA1 verifica os algoritmos de pontuação, indicação e detecção de inconsistências (Algoritmos~\ref{alg-pontuacao} a~\ref{alg-inconsistencias}), confrontando-os com as consultas SPARQL da Seção~\ref{sec-contrib-grafo-sparql}. A QA2 verifica o algoritmo de verificação da base (Algoritmo~\ref{alg-verificacao}) e as \textit{shapes} SHACL. As QA3 e QA4 usam a interface do protótipo como meio de expor esses algoritmos e o conhecimento que eles aplicam a quem conhece o domínio.
+
+
+%%% Início de seção. %%%
+\section{Verificação Técnica}
+\label{sec-aval-verificacao}
+
+A verificação técnica foi executada sobre a versão do motor de regras descrita no Capítulo~\ref{sec-motor}, a mesma usada pelo protótipo, com os valores padrão dos limiares (15\% para a indicação de uma área específica e 30\%, em pelo menos 2 áreas, para a intervenção integrada) e com os cinco acompanhados fictícios da Tabela~\ref{tab-contrib-casos}. Todos os passos são automatizados e podem ser repetidos executando o gerador do grafo de conhecimento e o script de injeção de falhas descrito na Seção~\ref{sec-aval-verificacao-falhas}.
+
+\subsection{Correspondência entre o módulo de regras e o grafo (QA1)}
+\label{sec-aval-verificacao-correspondencia}
+
+Como descrito na Seção~\ref{sec-contrib-grafo}, o gerador do grafo de conhecimento recalcula as pontuações (regras R1 a R3) por consultas SPARQL que usam apenas as avaliações, as relações entre habilidades e os conhecimentos registrados no grafo, e decide as indicações (R5 e R6) com os limiares gravados nos nós de conhecimento. Outra consulta recalcula as inconsistências (R7). Os resultados são comparados com os do módulo de regras, que é o mesmo usado pelo protótipo.
+
+Antes da comparação, o grafo, com 2.247 triplas, foi validado com as 14 \textit{shapes} SHACL e está conforme, e a verificação da base de conhecimento não encontrou problemas: não há identificadores ou pares de habilidades repetidos, relações de uma habilidade com ela mesma, ciclos de pré-requisito ou de composição, nem pré-requisitos com idade de início no IPO posterior à da habilidade que depende deles.
+
+A Tabela~\ref{tab-aval-pontuacoes} apresenta as pontuações obtidas pelos dois meios para as 20 combinações de acompanhado e área de intervenção. Em todas, a pontuação calculada por SPARQL coincide com a do módulo de regras, com tolerância de 0,1 ponto percentual, e a decisão de indicar ou não a área também coincide.
+
+\begin{table}[htbp]
+\centering
+\caption{Pontuações normalizadas calculadas pelo módulo de regras e por SPARQL sobre o grafo. Entre parênteses, a posição das áreas indicadas; ``--'' indica área não indicada.}
+\label{tab-aval-pontuacoes}
+\small
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Área de intervenção} & \textbf{P001} & \textbf{P002} & \textbf{P003} & \textbf{P004} & \textbf{P005} \\ \hline
+Autocuidado         & 60,5\% (1º) & 34,9\% (3º) & 0,0\% -- & 42,1\% (2º) & 40,4\% (3º) \\ \hline
+Motricidade grossa  & 6,0\% --    & 6,0\% --    & 0,0\% -- & 6,0\% --    & 14,0\% --   \\ \hline
+Motricidade fina    & 11,3\% --   & 86,1\% (2º) & 0,0\% -- & 38,5\% (3º) & 85,2\% (2º) \\ \hline
+Intervenção integrada & --        & 34,9\% (1º) & --       & 38,5\% (1º) & 40,4\% (1º) \\ \hline
+\multicolumn{6}{|l|}{Divergências entre módulo de regras e SPARQL: 0 de 20} \\ \hline
+\end{tabular}
+\end{table}
+
+A correspondência mostra que os algoritmos implementam as regras como especificadas, mas não que as indicações sejam as esperadas para cada perfil. Comparando os resultados com os perfis para os quais os casos foram construídos, quatro casos se comportam como esperado. O caso P001, com dificuldades predominantes de autocuidado, recebe apenas a indicação de treino de autocuidado, com a pontuação de 60,5\% calculada manualmente na Seção~\ref{sec-contrib-regras-pontuacao}. O caso controle P003 não pontua em nenhuma área e recebe o resultado ``sem indicação suficiente''. Nos casos P004 e P005, duas áreas específicas superam 30\%, e a intervenção integrada é indicada em primeiro lugar, com a menor pontuação entre elas, como determina a regra R5; no caso P005, a motricidade grossa, com 14,0\%, fica logo abaixo do limiar mínimo e não é indicada.
+
+O caso P002 merece atenção. Construído com dificuldades predominantes de motricidade fina, ele também recebe a intervenção integrada em primeiro lugar, porque o autocuidado atinge 34,9\%. Como discutido na Seção~\ref{sec-contrib-propriedades}, essa pontuação vem principalmente das contribuições indiretas da Preensão, origem de cinco pré-requisitos de autocuidado: dos 9,25 pontos da área, apenas 3 são diretos. O resultado é coerente com as regras e com a hipótese de que a preensão é base de atividades de autocuidado, mas mostra que o peso dessa hipótese determina a recomendação e precisa ser validado com os profissionais.
+
+Quanto às inconsistências, os dois meios produziram o mesmo conjunto de 13 inconsistências, sem divergência, distribuídas conforme a Tabela~\ref{tab-aval-inconsistencias}.
+
+\begin{table}[htbp]
+\centering
+\caption{Inconsistências detectadas nos acompanhados fictícios (iguais pelo módulo de regras e por SPARQL).}
+\label{tab-aval-inconsistencias}
+\small
+\begin{tabular}{|l|c|p{10.5cm}|}
+\hline
+\textbf{Caso} & \textbf{Total} & \textbf{Relações violadas (severidade)} \\ \hline
+P001 & 0 & -- \\ \hline
+P002 & 3 & PR01 e PR04 (alta); CO02 (moderada) \\ \hline
+P003 & 0 & -- \\ \hline
+P004 & 7 & PR02, PR08, PR09, PR11, PR12 e PR14 (moderada), todas com origem em Preensão; CO02 (moderada) \\ \hline
+P005 & 3 & PR01 e CO01 (alta); PR15 (moderada) \\ \hline
+\end{tabular}
+\end{table}
+
+No caso P005, construído com respostas propositalmente inconsistentes, o sistema detectou exatamente as três contradições previstas na Tabela~\ref{tab-contrib-casos}. Os casos P002 e P004 não foram construídos para conter inconsistências, mas apresentam 3 e 7 alertas, respectivamente. Esses alertas correspondem a violações reais das relações da base: em P004, por exemplo, Preensão está como realiza com auxílio, enquanto seis habilidades que dependem dela estão como independente. O resultado mostra que a regra R7 identifica contradições que passaram despercebidas na construção manual dos casos, o que é justamente o tipo de erro de preenchimento que ela pretende apontar. Mostra também que uma única resposta pode gerar vários alertas de severidade moderada, o que pode contribuir para a fadiga de alertas discutida na Seção~\ref{sec-ref-sad}. Por isso, o protótipo agrupa os alertas pela habilidade de origem, e a manutenção do nível moderado foi incluída entre os pontos discutidos com o profissional (Seção~\ref{sec-aval-amaes}).
+
+\subsection{Injeção de falhas (QA2)}
+\label{sec-aval-verificacao-falhas}
+
+A correspondência da seção anterior mostra que o grafo e o módulo de regras concordam, mas não mostra que os mecanismos de verificação seriam capazes de apontar um erro. Para isso, foi realizado um teste de injeção de falhas: cada falha altera uma cópia do grafo gerado, ou da base de conhecimento, para introduzir um erro conhecido, e verifica-se se o erro é detectado. O teste foi implementado no script \texttt{teste\_injecao\_falhas.py}, que aplica cada falha separadamente sobre o grafo original e executa dois mecanismos:
+
+\begin{itemize}
+    \item a \textbf{validação SHACL}, com as mesmas \textit{shapes} usadas pelo gerador;
+    \item a \textbf{conferência por SPARQL}, que recalcula as indicações, as pontuações e as inconsistências a partir do grafo e as compara com as recomendações e as inconsistências registradas no próprio grafo.
+\end{itemize}
+
+As falhas foram escolhidas para cobrir as restrições do modelo conceitual e das regras: a estrutura das relações entre habilidades, os tipos enumerados, as cardinalidades, a coerência das recomendações com os limiares e com as avaliações, e a correspondência entre respostas e inconsistências. A Tabela~\ref{tab-aval-falhas-grafo} apresenta as 21 falhas injetadas no grafo e o mecanismo que detectou cada uma.
+
+\begin{table}[htbp]
+\centering
+\caption{Falhas injetadas no grafo de conhecimento e mecanismo que as detectou.}
+\label{tab-aval-falhas-grafo}
+\footnotesize
+\begin{tabular}{|c|p{9.8cm}|c|c|}
+\hline
+\textbf{Nº} & \textbf{Falha injetada} & \textbf{SHACL} & \textbf{SPARQL} \\ \hline
+\multicolumn{4}{|l|}{\textit{Inconsistências}} \\ \hline
+1  & Inconsistência registrada é apagada (P005, PR01) & sim & sim \\
+2  & Inconsistência inventada sobre uma relação de facilitação (P001, FA02) & sim & sim \\
+3  & Severidade de uma inconsistência trocada (P005, PR01) & sim & sim \\ \hline
+\multicolumn{4}{|l|}{\textit{Relações entre habilidades e itens do IPO}} \\ \hline
+4  & Pré-requisito com idade de início posterior à do destino (PR15) & sim & não \\
+5  & Relação com dois tipos (PR01 também como facilitação) & sim & não \\
+6  & Item do IPO fora do formato adotado & sim & não \\
+7  & Duas relações para o mesmo par de habilidades & sim & não \\
+8  & Relação de uma habilidade com ela mesma (FA01) & sim & não \\
+9  & Peso indireto maior que 1 (PR01) & sim & sim \\
+10 & Peso indireto alterado de 0,5 para 0,25 (CO01) & não & sim \\ \hline
+\multicolumn{4}{|l|}{\textit{Acompanhados, prontuários e avaliações}} \\ \hline
+11 & Nível de desempenho fora do tipo enumerado & sim & sim \\
+12 & Pessoa com dois prontuários (P001) & sim & não \\
+13 & Habilidade nos dois domínios (Preensão como autocuidado e motora) & sim & não \\ \hline
+\multicolumn{4}{|l|}{\textit{Recomendações}} \\ \hline
+14 & Área específica recomendada com pontuação abaixo do limiar (P005) & sim & sim \\
+15 & Intervenção integrada sem áreas específicas suficientes (P005) & sim & sim \\
+16 & Recomendação baseada em avaliação de outra pessoa & sim & não \\
+17 & Recomendação baseada em avaliação sem dificuldade & sim & não \\
+18 & Pontuação maior que 100\% & sim & sim \\
+19 & Resposta alterada no grafo sem recalcular a recomendação (P001, Alimentação) & sim & sim \\ \hline
+\multicolumn{4}{|l|}{\textit{Conhecimento}} \\ \hline
+20 & Conhecimento sem especialista que o aplique & sim & não \\
+21 & Conhecimento composto com apenas um conhecimento requerido & sim & sim \\ \hline
+\multicolumn{2}{|r|}{\textbf{Total detectado}} & \textbf{20 de 21} & \textbf{11 de 21} \\ \hline
+\end{tabular}
+\end{table}
+
+Todas as 21 falhas foram detectadas por pelo menos um dos mecanismos. A validação SHACL detectou 20 delas e a conferência por SPARQL, 11; dez foram detectadas pelos dois. A única falha não detectada pela SHACL foi a alteração do peso indireto da relação CO01 de 0,5 para 0,25 (falha 10). O novo valor continua dentro do intervalo permitido pelas \textit{shapes} (maior que 0 e até 1), de modo que o grafo permanece estruturalmente válido; o erro só aparece quando as pontuações são recalculadas e deixam de coincidir com as recomendações registradas. Por outro lado, dez falhas estruturais, como a relação com dois tipos ou a pessoa com dois prontuários, não alteram nenhum cálculo e só foram detectadas pela SHACL. O resultado mostra que os dois mecanismos são complementares: a SHACL verifica se o grafo respeita o modelo, e a conferência por SPARQL verifica se os resultados registrados decorrem do conhecimento representado.
+
+A verificação da base de conhecimento (Algoritmo~\ref{alg-verificacao}), executada pelo módulo de regras sobre as relações lidas dos arquivos CSV, foi testada da mesma forma, com cinco falhas introduzidas na lista de relações. Todas foram detectadas, como mostra a Tabela~\ref{tab-aval-falhas-base}. Essa verificação é importante porque a base é editável em planilha (RNF02), e um erro como um ciclo de pré-requisitos tornaria impossível satisfazer a dependência entre as habilidades envolvidas.
+
+\begin{table}[htbp]
+\centering
+\caption{Falhas injetadas na base de conhecimento e mensagem emitida pela verificação da base.}
+\label{tab-aval-falhas-base}
+\footnotesize
+\begin{tabular}{|p{6.2cm}|p{8.3cm}|}
+\hline
+\textbf{Falha injetada} & \textbf{Mensagem da verificação} \\ \hline
+Ciclo de pré-requisitos: Locomoção geral como pré-requisito de Equilíbrio estático & Ciclo de pré-requisito/composição: Equilíbrio estático $\rightarrow$ Locomoção geral $\rightarrow$ Equilíbrio estático \\ \hline
+Identificador de relação repetido & Identificador de relação repetido: PR01 \\ \hline
+Par de habilidades repetido & PRX repete o par de PR01 \\ \hline
+Relação de uma habilidade com ela mesma & PRX: origem e destino iguais \\ \hline
+Escrita, cópia de letras e desenho como pré-requisito de Preensão & PRX: pré-requisito surge no IPO (3 anos) depois de Preensão (0 anos) \\ \hline
+\end{tabular}
+\end{table}
+
+Em resumo, para a QA1, o módulo de regras e o grafo produziram os mesmos resultados nos cinco casos, sem nenhuma divergência; para a QA2, as 26 falhas injetadas foram detectadas. Esses resultados indicam que as regras estão implementadas de acordo com o conhecimento representado e que alterações indevidas na base ou no grafo tendem a ser apontadas. Eles não indicam, porém, que esse conhecimento esteja correto do ponto de vista do domínio: se uma relação entre habilidades foi derivada de forma equivocada do IPO, ela será aplicada de forma consistente pelos dois meios e não será apontada por nenhuma verificação. Avaliar o conhecimento em si exige a participação de profissionais, o que motiva a avaliação descrita a seguir.
+
+
+%%% Início de seção. %%%
+\section{Avaliação com Profissional da AMAES}
+\label{sec-aval-amaes}
+
+\pendente{Seção a completar após a sessão de 01/12/2026. Confirmar se o procedimento abaixo foi seguido e ajustar o tempo verbal.}
+
+\subsection{Participante e contexto}
+\label{sec-aval-amaes-participante}
+
+A avaliação foi realizada em 1º de dezembro de 2026, na sede da AMAES, com um profissional que presta serviços à instituição. \pendente{formação e função do participante na AMAES; tempo de atuação com crianças com TEA; se tem experiência com o IPO}. \pendente{informar se houve termo de consentimento e como o participante é identificado no texto (nome, com autorização, ou de forma anônima)}. \pendente{duração da sessão}.
+
+O participante utilizou o protótipo com os acompanhados fictícios da Tabela~\ref{tab-contrib-casos}, de modo que nenhum dado real de acompanhados da instituição foi informado ao sistema, em conformidade com o RNF04.
+
+\subsection{Procedimento}
+\label{sec-aval-amaes-procedimento}
+
+A sessão foi organizada em quatro etapas, conduzidas pelo autor:
+
+\begin{enumerate}
+    \item \textbf{Apresentação}: o autor apresentou o objetivo do trabalho, o escopo do formulário (as áreas de autocuidados e de desenvolvimento motor do IPO) e o caráter de apoio, e não de substituição, do sistema (RNF05).
+    \item \textbf{Uso do protótipo}: o participante preencheu o formulário ou carregou casos fictícios a partir do arquivo CSV descrito na Seção~\ref{sec-proto-teste} e examinou as abas Resultado, Explicação e Grafo. \pendente{descrever as tarefas efetivamente realizadas e quais casos foram usados}.
+    \item \textbf{Questionário}: o participante respondeu, na aba Avaliação, à SUS e às três perguntas complementares sobre o formulário (Seção~\ref{sec-contrib-prototipo-avaliacao}).
+    \item \textbf{Conversa sobre a base de conhecimento}: o autor apresentou os pontos ainda pendentes de validação, levantados no Capítulo~\ref{sec-motor}, e registrou a opinião do participante sobre cada um.
+\end{enumerate}
+
+Os pontos discutidos na quarta etapa foram:
+
+\begin{itemize}
+    \item se as relações entre habilidades da Tabela~\ref{tab-contrib-relacoes} estão corretas e se cada pré-requisito é de fato necessário ou deveria ser tratado como facilitação, em especial os 13 pré-requisitos que partem de Preensão;
+    \item se as 8 habilidades sem nenhuma relação deveriam ganhar alguma;
+    \item se a severidade moderada deve ser mantida, considerando que uma única resposta, Preensão como realiza com auxílio, gerou 6 dos 7 alertas do caso P004 (Seção~\ref{sec-aval-verificacao-correspondencia});
+    \item se o peso das contribuições indiretas da Preensão é adequado, considerando que ele leva o caso P002, de dificuldades predominantes de motricidade fina, à indicação da intervenção integrada (Seções~\ref{sec-contrib-propriedades} e~\ref{sec-aval-verificacao-correspondencia});
+    \item se os limiares padrão (15\%, 30\% e 2 áreas) produzem indicações razoáveis nos casos apresentados;
+    \item a correspondência entre as áreas de intervenção do protótipo e os serviços oferecidos pela AMAES, como Terapia Ocupacional e Fisioterapia (Seção~\ref{sec-contrib-base-areas}).
+\end{itemize}
+
+\pendente{retirar da lista os pontos que não forem discutidos na sessão}.
+
+\subsection{Instrumentos}
+\label{sec-aval-amaes-instrumentos}
+
+A usabilidade (QA3) foi medida com a versão brasileira da SUS \cite{lourenco2022sus}, descrita na Seção~\ref{sec-ref-sus}. Cada uma das dez afirmações é respondida de 1 (discordo totalmente) a 5 (concordo totalmente). Os itens ímpares contribuem com a resposta menos 1 e os pares, com 5 menos a resposta; a soma das contribuições, multiplicada por 2,5, resulta em uma pontuação de 0 a 100. A pontuação é interpretada em relação à média de referência de 68 pontos, à escala de adjetivos e às faixas de aceitabilidade apresentadas na Seção~\ref{sec-ref-sus}. % conferir se as chaves de Brooke (1996), Sauro (2011) e Bangor, Kortum e Miller (2008, 2009) estão no .bib e citá-las aqui
+
+A QA4 foi respondida com as três perguntas complementares do protótipo, que não entram na pontuação SUS: (A) a adequação da quantidade de perguntas do formulário, de ``muito poucas'' a ``excessivas''; (B) a concordância, de 1 a 5, com a afirmação de que as habilidades cobrem de forma satisfatória o desempenho em autocuidado e motricidade; e (C) sugestões de habilidades a incluir, dividir ou agrupar. Somam-se a elas o campo livre de comentários e as anotações feitas pelo autor durante a quarta etapa.
+
+Como a avaliação contou com um único participante, a pontuação SUS é a do próprio participante, e não uma média, e não é possível calcular o alfa de Cronbach, que o protótipo só apresenta a partir de três avaliações. Os resultados são, portanto, interpretados de forma qualitativa, como indicação de problemas e de pontos fortes, e não como medida generalizável da usabilidade do sistema.
+
+\subsection{Resultados}
+\label{sec-aval-amaes-resultados}
+
+\subsubsection{Usabilidade (QA3)}
+
+A Tabela~\ref{tab-aval-sus} apresenta as respostas do participante à SUS.
+
+\begin{table}[htbp]
+\centering
+\caption{Respostas do participante à SUS.} % PENDENTE: preencher respostas (1 a 5) e contribuições (0 a 4)
+\label{tab-aval-sus}
+\small
+\begin{tabular}{|c|p{9.0cm}|c|c|}
+\hline
+\textbf{Item} & \textbf{Afirmação} & \textbf{Resposta} & \textbf{Contribuição} \\ \hline
+1  & Eu acho que gostaria de usar esse sistema frequentemente. &  &  \\ \hline
+2  & Eu achei esse sistema desnecessariamente complexo. &  &  \\ \hline
+3  & Eu achei esse sistema fácil de usar. &  &  \\ \hline
+4  & Eu achei que precisaria de ajuda de uma pessoa técnica para ser capaz de usar esse sistema. &  &  \\ \hline
+5  & Eu achei que as várias funções desse sistema foram bem integradas. &  &  \\ \hline
+6  & Eu acho que o sistema apresenta muita inconsistência. &  &  \\ \hline
+7  & Eu imagino que a maioria das pessoas pode aprender a usar esse sistema rapidamente. &  &  \\ \hline
+8  & Eu achei esse sistema muito pesado para usar. &  &  \\ \hline
+9  & Eu me senti muito seguro usando o sistema. &  &  \\ \hline
+10 & Eu precisei aprender muitas coisas antes que pudesse utilizar esse sistema. &  &  \\ \hline
+\multicolumn{3}{|r|}{\textbf{Pontuação SUS}} &  \\ \hline
+\end{tabular}
+\end{table}
+
+\pendente{pontuação SUS, classificação na escala de adjetivos e aceitabilidade, como exibidas pelo protótipo; comparação com a média de referência de 68; itens com melhor e pior avaliação e possível explicação a partir dos comentários do participante}.
+
+\subsubsection{Formulário e base de conhecimento (QA4)}
+
+\pendente{respostas às perguntas complementares A (quantidade de perguntas), B (cobertura das habilidades) e C (sugestões); comentário livre}.
+
+\pendente{observações do participante durante o uso do protótipo: o que foi compreendido com facilidade, onde houve dúvida, como interpretou as recomendações, os alertas de inconsistência e as explicações}.
+
+\pendente{opinião do participante sobre cada ponto da quarta etapa: relações entre habilidades, habilidades sem relação, severidade moderada, limiares e correspondência com os serviços da AMAES. Indicar quais sugestões foram incorporadas ao protótipo e quais ficam como trabalho futuro}.
+
+
+%%% Início de seção. %%%
+\section{Limitações da Avaliação}
+\label{sec-aval-ameacas}
+
+Os resultados deste capítulo devem ser interpretados considerando as seguintes limitações:
+
+\begin{itemize}
+    \item \textbf{Verificação não é validação}: a verificação técnica mostra que as regras e o grafo são coerentes entre si e que erros introduzidos são detectados, mas não que o conhecimento representado esteja correto. As relações entre habilidades continuam registradas na base como pendentes de validação.
+    \item \textbf{Falhas escolhidas pelo autor}: as falhas injetadas foram definidas a partir das restrições conhecidas do modelo e das regras. Elas não esgotam os erros possíveis, e um erro que não viole nenhuma dessas restrições, como uma relação plausível mas incorreta, não seria detectado.
+    \item \textbf{Casos fictícios}: os cinco acompanhados foram construídos pelo autor para cobrir perfis distintos e não representam a variedade dos casos atendidos pela AMAES.
+    \item \textbf{Um único participante}: a avaliação com o profissional não permite generalizar os resultados de usabilidade nem as opiniões sobre a base de conhecimento, que podem variar entre profissionais de diferentes formações.
+    \item \textbf{Condução pelo autor}: a sessão foi conduzida pelo próprio autor do sistema, o que pode levar o participante a avaliar o protótipo de forma mais favorável.
+\end{itemize}
+
+\pendente{acrescentar outras limitações observadas na sessão, se houver}.

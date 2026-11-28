@@ -103,7 +103,7 @@ digraph acompanhado_P004 {
   av_MO15 -> hab_MO15 [label="avalia", fontsize=7];
   { rank=same; pessoa; prontuario; }
   rec1 [label="«Recomendação» nº1\nprioridade = Alta\npontuacao = 38.5% (R5)", fillcolor="#9CF59C", penwidth=2.2, color="#166534"];
-  trat_integrado [label="«Tratamento»\nIntervenção integrada autocuidado + motor", fillcolor="#FF9AA2", color="#166534", penwidth=2];
+  trat_integrado [label="«Tratamento»\nIntervenção integrada autocuidado + motora fina", fillcolor="#FF9AA2", color="#166534", penwidth=2];
   trat_integrado -> rec1 [dir=back, label="recomenda", color="#166534", fontcolor="#166534", penwidth=2];
   rec1 -> pessoa [label="destinadaA", color="#166534", fontcolor="#166534", style=dotted, constraint=false];
   rec1 -> av_AC05 [color="#166534", arrowsize=0.5, penwidth=0.9];
