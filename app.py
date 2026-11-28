@@ -6,6 +6,8 @@ import io
 from pathlib import Path
 from collections import defaultdict
 
+VERSAO_PROTOTIPO = "1.0"
+
 st.set_page_config(page_title="TEAjuda", layout="wide")
 
 # Dados e regras estão em motor_regras.py (lê base_conhecimento/*.csv).
@@ -293,7 +295,7 @@ def show_param_controls():
             "- **Limiar da intervenção integrada (R5):** pontuação que cada "
             "tratamento específico precisa atingir para contar a favor da "
             "intervenção integrada.\n"
-            "- **Mínimo de tratamentos para a integrada (R5):** quantos "
+            "- **Mínimo de áreas para a integrada (R5):** quantos "
             "tratamentos específicos precisam atingir o limiar acima para "
             "que a intervenção integrada seja indicada."
         )
@@ -314,7 +316,7 @@ def show_param_controls():
             help=f"Padrão: {PARAM_DEFAULTS['param_limiar_integrada']}%",
         )
         c3.slider(
-            "Mínimo de tratamentos para a integrada", 1,
+            "Mínimo de áreas para a integrada", 1,
             N_TRATAMENTOS_INTEGRADA, step=1,
             key="w_min_tratamentos", on_change=save_param,
             args=("param_min_tratamentos", "w_min_tratamentos"),
@@ -331,7 +333,8 @@ def show_param_controls():
                   disabled=padrao)
 
 
-st.title("TEAjuda - Análise de inconsistência em relatórios e recomendação de intervenções baseado em grafo de conhecimento")
+st.title("TEAjuda - Detecção de Inconsistências e Recomendação de Intervenções em Avaliações de Habilidades de Pessoas com TEA")
+st.caption(f"Versão do protótipo em vigor: **{VERSAO_PROTOTIPO}**")
 st.caption(
     "Protótipo do TCC2. A partir da classificação das habilidades do acompanhado, "
     "um conjunto de regras percorre o grafo de habilidades e ordena os "
