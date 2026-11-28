@@ -6,7 +6,7 @@ import io
 from pathlib import Path
 from collections import defaultdict
 
-VERSAO_PROTOTIPO = "1.0"
+VERSAO_PROTOTIPO = "1.0.1"
 
 st.set_page_config(page_title="TEAjuda", layout="wide")
 
@@ -47,7 +47,7 @@ STATUS_TO_IMPORT_CODE = {
 # Quando o vídeo estiver pronto, use UMA das opções:
 #   - salve o arquivo em midia/tutorial.mp4 (detectado automaticamente); ou
 #   - preencha VIDEO_TUTORIAL_URL com um link (YouTube, Vimeo, Drive público...).
-VIDEO_TUTORIAL_URL = ""
+VIDEO_TUTORIAL_URL = "https://www.youtube.com/watch?v=1ppp2gLxHUA"
 VIDEO_TUTORIAL_ARQUIVO = Path(__file__).resolve().parent / "midia" / "tutorial.mp4"
 
 
